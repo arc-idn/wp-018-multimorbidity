@@ -1,0 +1,6 @@
+"Stage","Unique members (sample)"
+"Members in the regular sample (membership file)",2590751
+"Members with at least one hospital claim of any kind",976214
+"Patients with a hospital claim for a cardiometabolic condition (the cohort of the analysis)",203355
+"Patients of the cohort with at least one admission with a cardiometabolic code (potentially preventable admission)",118086
+"Members with a cardiometabolic diagnosis in a primary-care contact (counted separately from the cohort)",261423

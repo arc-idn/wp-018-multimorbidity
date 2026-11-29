@@ -1,0 +1,60 @@
+# Conceptual framework and hypotheses {#sec-framework}
+
+Claims record a patient only after the patient reaches a hospital that bills JKN and codes a diagnosis (@fig-framework). Claims therefore reflect four factors, namely how many people with the conditions reach a hospital, how conditions accumulate in the same person, the services patients use, and how hospitals code and bill for those services. The hypotheses state the expected claim patterns if cardiometabolic conditions cluster and accumulate as described in @sec-intro-disease. @tbl-hypotheses shows where the paper examines each pattern. The authors wrote the hypotheses after seeing earlier results from the same data. The paper reports the timing to avoid any impression of advance specification. Each hypothesis describes an association in the claims and makes no claim about cause.
+
+```{r}
+#| label: fig-framework
+#| fig-cap: "**Conceptual framework: how cardiometabolic conditions accumulate in a patient served by JKN, what the claims record at each step and what lies outside the claims.** The diagram is conceptual and no arrow was estimated. The upper row is the course of a patient, the dashed lines lead to what the claims record at the step, and the hypotheses H1 to H7 above each step are stated in @tbl-hypotheses. Source: framework developed for this paper from the literature cited in @sec-introduction."
+#| fig-width: 8
+#| fig-height: 5
+# Conceptual diagram of the course of a cardiometabolic patient and of what claims record at each step. Reads nothing from the data; writes outputs/tables/framework_fig1.csv.
+f_framework()
+```
+
+**Multimorbidity should be common among the patients served, with a share that rises with age (H1).** Hospital patients are sicker than the community, and each additional condition raises the chance of a hospital claim. Close to half of patients should therefore carry two or more of the six conditions, and the share should rise with age [@barnett2012].
+
+**The conditions should cluster along shared pathways (H2).** Hypertension, diabetes, ischaemic heart disease, heart failure and stroke share risk factors. Diabetes with hypertension, hypertension with stroke, and ischaemic heart disease with heart failure should be the most frequent pairs.
+
+**Conditions should accumulate in sequence, with hypertension and diabetes opening the sequence most often (H3).** Hypertension or diabetes should most often be the first condition recorded for a patient, and a second condition should follow within one to two years, as in sequences of diagnoses drawn from registries [@jensen2014]. The date of the first claim is the date of first detection and a poor guide to the date of onset.
+
+**Patients with more conditions should be admitted more often, with more admissions when diabetes opens the sequence (H4).** Admissions with a code of one of the conditions, called potentially preventable admissions in the paper, should rise with the number of conditions because each added condition adds a reason for admission. Hospital admissions for ambulatory care sensitive conditions serve as an indicator of primary-care quality [@rosano2013]. A rise in such admissions with each added condition would show where primary care faces the largest burden.
+
+**Spending concentrates in a few patients and rises with the number of conditions (H5).** The highest 1% of patients should account for about a quarter of the spending, as in other health systems [@wammes2018]. Mean spending per patient should rise with each added condition.
+
+**Burden and use should differ by age, membership segment and place (H6).** Patients should be concentrated in Java, where most members live, and in the older age groups. The served rate per member should be lower in the eastern provinces and in the subsidised segments, where access to hospital care is thinner. A lower rate may also reflect lower need or later arrival. The claims cannot separate need from access.
+
+**Claims are expected to record a small share of community members with the conditions (H7).** Household surveys measure blood pressure and glucose among adults who never reach a hospital. The number of patients served by JKN should therefore stay far below the prevalence found in the surveys, and the gap should differ by province.
+
+```{r}
+#| label: tbl-hypotheses
+#| tbl-cap: "Hypotheses, expected patterns in the claims, where each pattern is read in the paper, and the data that would show the pattern more directly"
+# Table of the seven hypotheses: expected pattern, where it is read in the paper, and the data not yet available. Reads nothing from the data.
+tab(data.frame(
+  Hypothesis = c("H1. Multimorbidity is common among the patients served and rises with age",
+                 "H2. The conditions cluster along shared pathways",
+                 "H3. Conditions accumulate in sequence, and hypertension and diabetes open the sequence most often",
+                 "H4. Patients with more conditions are admitted more often",
+                 "H5. Spending concentrates in a few patients and rises with the number of conditions",
+                 "H6. Burden and use differ by age, membership segment and place",
+                 "H7. Claims reach a small part of the community with the conditions"),
+  `Expected pattern in the claims` = c(
+    "Close to half of the patients carry two or more conditions; the share is higher in the older age groups",
+    "Diabetes with hypertension, hypertension with stroke, and ischaemic heart disease with heart failure are the most frequent pairs",
+    "Hypertension or diabetes is the first condition for most patients; a second condition follows within one to two years",
+    "Admissions per patient rise with the number of conditions; the number is highest when diabetes opens the sequence",
+    "The highest 1% of patients carry about a quarter of the spending; the mean spending per patient rises with each condition",
+    "Patients concentrate in Java and in the older age groups; the served rate is lower in the east and in the subsidised segments",
+    "The patients served are far fewer than the adults with the conditions in household surveys"),
+  `Where it is read` = c("@sec-rq1", "@sec-rq2", "@sec-rq3", "@sec-rq4", "@sec-rq5", "@sec-rq6", "@sec-rq7"),
+  `Data that would show it more directly` = c(
+    "Diagnoses from primary care linked to the hospital claims of each patient",
+    "Laboratory and measurement results at each visit",
+    "Date of diagnosis and date of onset",
+    "A list of admissions judged avoidable on clinical grounds",
+    "Cost of primary care and out-of-pocket spending",
+    "Distance to the nearest hospital and need adjusted for age",
+    "Primary-care diagnoses and survey results for the same persons"),
+  check.names = FALSE))
+```
+
+*Note.* Each hypothesis describes an association in the claims. *Source:* this study.

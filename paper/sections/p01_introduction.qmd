@@ -1,0 +1,25 @@
+# Introduction {#sec-introduction}
+
+## Cardiometabolic multimorbidity and the national health insurance scheme {#sec-intro-disease}
+
+**Diabetes, hypertension, ischaemic heart disease, heart failure, stroke and chronic kidney disease often occur in the same person. Single-disease services serve patients with several conditions poorly.** Cardiovascular disease caused `r N$roth_deaths$text` million deaths worldwide in 2019 [@roth2020]. In Indonesia, ischaemic heart disease, cerebrovascular disease and diabetes were the three leading causes of disability-adjusted life years in 2016 [@mboi2018]. Multimorbidity, the presence of two or more conditions in one person, is associated with premature death, poorer function and greater use of health care. Most clinical guidelines and health services are organised around single diseases [@skou2022]. A study of `r N$barnett_n$text` patients registered with practices in Scotland found multimorbidity in `r N$barnett_mm$text` of patients. The same study found a higher absolute number of people with multimorbidity below 65 years than above 65 years [@barnett2012]. An analysis of `r N$erfc_n$text` participants in `r N$erfc_cohorts$text` cohorts found that a history of any two of diabetes, stroke and myocardial infarction was associated with `r N$erfc_years$text` years of lost life expectancy at age 60 years [@erfc2015].
+
+**Indonesian evidence on cardiometabolic multimorbidity comes from household surveys and single-disease claims studies.** The 2014 Indonesian Family Life Survey found multimorbidity in `r N$griselda_mm$text` of `r N$griselda_n$text` respondents aged 40 years and older. Hypertension was the survey's most common condition [@griselda2023]. A JKN claims study of `r N$yolanda_n$text` patients hospitalised with heart failure between 2019 and 2024 found multimorbidity in `r N$yolanda_mm$text` of patients. In the same study, each additional condition was associated with higher odds of readmission [@yolanda2026].
+
+**The national health insurance scheme, *Jaminan Kesehatan Nasional* (JKN), is the largest single-payer scheme in the world. JKN claims show how recorded conditions accumulate in hospital patients.** JKN started in 2014 [@agustina2019]. Each member registers at one primary-care facility (*fasilitas kesehatan tingkat pertama*, FKTP), such as a community health centre (*puskesmas*) or clinic. Hospital care (*fasilitas kesehatan rujukan tingkat lanjut*, FKRTL) follows referral from the primary-care facility, except in an emergency. Little is known from JKN claims about how many patients carry several of the six conditions, in which order the conditions appear, how many hospital admissions follow and what the combinations cost.
+
+## What claims can show and what they cannot {#sec-intro-claims}
+
+**Claims describe patients served by the scheme in hospital, not people who have the conditions.** A claim exists only when a member reaches a hospital and the hospital bills the scheme. A person with hypertension or diabetes who receives treatment only in primary care, or is never diagnosed, leaves no hospital claim. The number of patients served is therefore a lower bound on the burden of the six conditions. The claims record no blood pressure, glucose or creatinine results and no date of onset. The date of the first claim therefore cannot establish when a condition began. Claims record only conditions coded by the hospital, so conditions that go uncoded are undercounted.
+
+**The paper organises analysis of the BPJS Kesehatan Sample Data, a one per cent sample of households, around seven research questions.**
+
+1. How many patients did JKN serve for the six cardiometabolic conditions each year, how many carried more than one condition, and how did the numbers change from 2015 to 2024?
+2. Which conditions occur together?
+3. In which order do the conditions appear in a patient, and which condition opens the sequence?
+4. How many hospital admissions carry a cardiometabolic diagnosis, how do the admissions differ by entry point and by number of conditions, and how often do patients return?
+5. What do the claims cost, and how is the spending distributed?
+6. Where do the patients live, and who are the patients?
+7. How do the patients served compare with the prevalence found in household surveys?
+
+**The paper answers each question with figures and tables from the same sample.** @sec-framework sets out the framework and seven hypotheses. @sec-data and @sec-methods describe the data and methods. @sec-results answers the questions in order. @sec-discussion compares the findings with the hypotheses and other studies. @sec-answers gives a short answer to each question.

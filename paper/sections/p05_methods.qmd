@@ -1,0 +1,44 @@
+# Methods {#sec-methods}
+
+## Measures {#sec-methods-measures}
+
+**The measures follow the seven questions.** *Patients served* in a year are the unique patients with a claim for the condition during the year. *Patients ever recorded* are the unique patients with a claim for the condition at any time from 2015 to 2024. A patient's condition count includes each of the six conditions with at least one claim in the series. The shares by number of conditions use the weighted cohort as the denominator.
+
+**Sequence and entry point follow the date of the first claim for each condition.** The entry point is the condition with the earliest first claim date. The second condition has the next first claim date, and the time to the second condition is measured between the two dates in months of 30.44 days. The rule for ties on the same first claim date uses a fixed clinical order. The sensitivity analysis shows how much the analytical choice changes the distribution of entry points (@tbl-sens-entry-dist).
+
+**Inpatient claims provide the data on admissions and readmission.** A potentially preventable admission is an inpatient claim with a code of diabetes, hypertension, ischaemic heart disease, heart failure or stroke. Readmission within 30 or 90 days is a later admission of the same type for the same patient. For admissions with a complete discharge date, the later admission starts after the discharge date and no more than 30 or 90 days after the discharge date.
+
+**For spending, the analysis uses the verified amount of the claim (FKL48) and applies weights to produce a national projection.** Claims with a zero amount contribute nothing to spending. Spending by condition counts each claim under every condition coded on the claim, so spending across the six conditions sums to more than the total. Spending by number of conditions sums all claim amounts for each patient over the series. To measure concentration of spending, the analysis ranks patients by spending over the series and reports the cumulative weighted share of the highest 1, 5, 10 and 20 per cent.
+
+**Place and membership segment come from each patient's claims.** The analysis assigns province, district, membership segment and ward class using the highest code recorded for each field across a patient's claims. The island group is derived from the province code, and the age group is the year of the first claim minus the year of birth. The served rate by province divides the province's weighted number of patients by the province's weighted number of members, per 100,000 members. The served rate is a cumulative proportion over the ten years.
+
+## Weighting and inference {#sec-methods-weights}
+
+**Every population figure is a weighted national projection using PSTV15, and the paper reports point estimates.** The tables show counts of patients in the sample beside weighted counts to help readers judge precision. A figure based on a few sample patients is a rough guide only. The analysis computes no confidence intervals because the summary tables hold point estimates but omit the survey design variables. Group comparisons are descriptive. The design allows interpretation in terms of association alone.
+
+## Assumptions {#sec-methods-assumptions}
+
+```{r}
+#| label: tbl-assumptions
+#| tbl-cap: "Assumptions of the analysis, what follows if an assumption fails, and where the paper reads the consequence"
+# Table of assumptions: assumption, consequence if it fails, where it is read. Reads nothing from the data.
+tab(data.frame(
+  Assumption = c("A diagnosis coded on a hospital claim marks a patient with the condition",
+                 "The date of the first claim stands for the order in which conditions appear",
+                 "The weight PSTV15 projects the sample to the national population of members",
+                 "An inpatient claim with a code of one of five conditions marks a potentially preventable admission",
+                 "The verified amount (FKL48) is the spending of JKN on the claim",
+                 "The highest code across the claims gives the place and segment of a patient"),
+  `If the assumption fails` = c("Conditions that hospitals do not code are undercounted, and the number of patients served is a lower bound",
+                                "The entry point reflects detection and access, and a tie on the same date is resolved by the order of the paper",
+                                "Weighted counts over- or understate the national numbers, and a rate by province rests on few sample patients",
+                                "The count is an upper bound on admissions that primary care could prevent, because the claim need not carry the condition as its main diagnosis",
+                                "Spending omits capitation paid to primary care and out-of-pocket spending",
+                                "A patient who moves or changes segment is placed in one group only"),
+  `Where it is read` = c("@sec-intro-claims and @sec-rq1", "@sec-rq3 and @tbl-sens-entry-dist", "@sec-rq6", "@sec-rq4 and @fig-pph-dx", "@sec-rq5", "@sec-rq6"),
+  check.names = FALSE))
+```
+
+## Processing of the data {#sec-methods-repro}
+
+**The analysis first cleaned and counted claims from the BPJS Kesehatan Sample Data to produce the summary tables.** The paper uses the tables and the patient file. Where the patient file supports recalculation, the paper recomputes the results and checks each result against the summary tables. The community survey analysis calculated prevalence from the harmonised survey files. Repeating the calculation gave the same result.

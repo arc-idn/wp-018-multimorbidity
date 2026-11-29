@@ -1,0 +1,5 @@
+"mm_cat","n_pts","wt_pts","pct_any_pph","pph_per_pt","mean_inp"
+"1 condition",106144,9407499,48.1,0.58,0.62
+"2 conditions",56883,5065470,67.9,1.12,1.2
+"3 conditions",25542,2204192,79,1.86,2.06
+">=4 conditions",14786,1312453,88.5,3.16,3.64

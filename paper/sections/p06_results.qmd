@@ -1,0 +1,587 @@
+# Results {#sec-results}
+
+## The patients served at a glance {#sec-overview}
+
+**JKN served `r N$tot2024$text` patients for the six cardiometabolic conditions in 2024 (weighted), and `r N$pct_mm$text` of the patients recorded over the ten years had two or more conditions.** The cohort includes `r N$n_pts$text` patients in the sample, equivalent to `r N$n_wt$text` patients in the national projection (@tbl-headline). The exhibit tables are in Appendix A.1.
+
+```{r}
+#| label: tbl-headline
+#| tbl-cap: "Headline figures of the paper"
+# Headline table of the paper: one line for each research question. Reads the register of numbers (R/26_numbers.R).
+tab(data.frame(
+  Indicator = c("Patients in the sample, 2015-2024", "Patients, weighted national projection, 2015-2024", "Patients served in 2024 (weighted)",
+                "Patients served in 2017 (weighted)", "Patients with two or more conditions, ever recorded", "Mean number of conditions per patient",
+                "Most frequent pair of conditions", "Condition that opens the sequence most often",
+                "Potentially preventable admissions in 2024 (weighted)", "Potentially preventable admissions per patient, four or more conditions against one",
+                "Spending on hospital claims in 2024", "Share of the spending carried by the highest 1% of patients",
+                "Served rate per 100,000 members, highest and lowest province", "Hypertension among adults in the community, 2023"),
+  Value = c(N$n_pts$text, N$n_wt$text, N$tot2024$text, N$tot2017$text, N$pct_mm$text, N$mean_nc$text,
+            paste0("Diabetes with hypertension (", N$pair1$text, " of patients)"), paste0("Hypertension (", N$entry_htn$text, " of patients)"),
+            N$pph24$text, paste0(N$pphpt_4$text, " against ", N$pphpt_1$text), paste0("IDR ", N$cost24$text, " trillion"), N$par1$text,
+            paste0(N$rate_hi$text, " (", N$rate_hi_name$text, ") and ", N$rate_lo$text, " (", N$rate_lo_name$text, ")"), N$r23_ht$text),
+  check.names = FALSE))
+```
+
+*Note.* Patients are unique persons. The weight comes from PSTV15. Potentially preventable admissions are inpatient claims with a code of diabetes, hypertension, ischaemic heart disease, heart failure or stroke. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; Riskesdas 2018 and SKI 2023; this study.
+
+## RQ1: How many patients did JKN serve each year, and how many carried more than one condition? {#sec-rq1}
+
+### Patients served per year and by condition {#sec-rq1-trend}
+
+**The weighted number of patients served in a year rose from `r N$tot2017$text` in 2017 to `r N$tot2024$text` in 2024, a rise of `r N$fold_24_17$text` times, after a fall in 2020.** The number reached `r N$tot2019$text` in 2019, falling by `r N$fall2020$text` to `r N$tot2020$text` in 2020 (@fig-cond-year). Hypertension was the most frequent condition each year. In 2024, JKN served `r N$htn24$text` patients for hypertension, followed by diabetes (`r N$dm24$text`), ischaemic heart disease (`r N$ihd24$text`), stroke (`r N$stroke24$text`), heart failure (`r N$chf24$text`) and chronic kidney disease (`r N$ckd24$text`). From 2015 to 2024, the number of patients served rose by `r N$fold_min$text` times for `r N$fold_min_name$text` and by `r N$fold_max$text` times for `r N$fold_max_name$text`.
+
+```{r}
+#| label: fig-cond-year
+#| fig-cap: !expr 'fcap("Served prevalence by cardiometabolic condition, 2015-2024", "unique patients (weighted, millions)", "Patients with a claim for the condition in the year.")'
+#| fig-width: 12
+#| fig-height: 6.5
+# Served prevalence by condition and year (old figure 1 of Pillar 1); reads A$cond_prev_year; writes outputs/tables/cond_prev_year.csv
+d <- A$cond_prev_year |> mutate(cond = factor(relab(cond), levels = names(COND_COLS))) |> select(cond, yr, wt_pts) |> wcsv("cond_prev_year")
+ggplot(d, aes(yr, wt_pts / 1e6, color = cond)) +
+  geom_line(linewidth = 1.1) + geom_point(size = 1.8) +
+  scale_color_manual(values = COND_COLS, name = NULL, labels = function(x) gsub(" \\(.*", "", x)) +
+  scale_y_continuous(limits = c(0, NA), labels = scales::label_number(accuracy = 0.1)) + yrx() +
+  labs(x = "Year", y = "Served patients (millions)") +
+  th() + guides(color = guide_legend(nrow = 2))
+```
+
+**The claims from 2017 onward carry more diagnoses than claims from 2015 and 2016, so the rise from 2016 to 2017 is partly a rise in recording.** From 2016 to 2017, the number of patients served rose by `r N$jump17$text`. Counts rose by `r N$jump17_chf$text` for heart failure, versus `r N$jump17_stroke$text` for stroke. The trend is therefore assessed from 2017. Over the ten years, `r N$ever_htn$text` of the patients were recorded with hypertension, `r N$ever_dm$text` with diabetes, `r N$ever_ihd$text` with ischaemic heart disease, `r N$ever_stroke$text` with stroke, `r N$ever_chf$text` with heart failure and `r N$ever_ckd$text` with chronic kidney disease (@fig-cond-ever).
+
+```{r}
+#| label: fig-cond-ever
+#| fig-cap: !expr 'fcap("Whole-period burden by condition, ever recorded 2015-2024", "unique patients (weighted, millions)", "A patient with several conditions counts once for each condition.")'
+#| fig-width: 12
+#| fig-height: 5
+# Whole-period burden by condition (old figure 2); reads A$cond_ever; writes outputs/tables/cond_ever.csv
+d <- A$cond_ever |> mutate(cond = factor(relab(cond), levels = rev(relab(cond)))) |> select(key, cond, raw_pts, wt_pts) |> wcsv("cond_ever")
+ggplot(d, aes(wt_pts / 1e6, cond, fill = as.character(cond))) +
+  geom_col() + geom_text(aes(label = fmt(wt_pts)), hjust = -0.08, size = 3.2, color = NAVY) +
+  scale_fill_manual(values = COND_COLS, guide = "none") +
+  scale_x_continuous(limits = c(0, max(d$wt_pts / 1e6) * 1.2), labels = scales::label_number(accuracy = 0.1)) +
+  labs(x = "Patients (millions)", y = NULL) + th()
+```
+
+### Number of conditions per patient {#sec-rq1-count}
+
+**Almost half of the patients carry more than one condition: `r N$pct_1$text` have one condition, `r N$pct_2$text` two, `r N$pct_3$text` three and `r N$pct_4$text` four or more.** Among patients, `r N$pct_mm$text` have two or more conditions, and the mean is `r N$mean_nc$text` conditions per patient (@fig-mm-dist). The share rises with age, from `r N$mm_age_u18$text` among patients under 18 years to `r N$mm_age_60$text` among patients aged 60 years and older (@fig-equity-age).
+
+```{r}
+#| label: fig-mm-dist
+#| fig-cap: !expr 'fcap("Number of cardiometabolic conditions per patient", "unique patients (per cent of the weighted cohort)", "Conditions ever recorded in 2015-2024.")'
+#| fig-width: 12
+#| fig-height: 5
+# Distribution of the number of conditions per patient (old figure 3); reads A$mm_dist; writes outputs/tables/mm_dist.csv
+d <- A$mm_dist |> mutate(mm_cat = factor(relab(mm_cat), levels = names(MM_COLS))) |> wcsv("mm_dist")
+ggplot(d, aes(mm_cat, pct, fill = mm_cat)) +
+  geom_col() + geom_text(aes(label = paste0(pct1(pct), "%")), vjust = -0.5, size = 3.6, color = NAVY) +
+  scale_fill_manual(values = MM_COLS, guide = "none") +
+  scale_y_continuous(limits = c(0, max(d$pct) * 1.15)) +
+  labs(x = "Number of conditions", y = "Percent of patients (%)") + th()
+```
+
+### Multimorbidity by year {#sec-rq1-year}
+
+**From 2018, the annual share of patients with two or more conditions stays between `r N$mm_min$text` and `r N$mm_max$text`, while the 2015 and 2016 values reflect recording artefacts.** The share was `r N$pct_mm15$text` in 2015 and `r N$pct_mm16$text` in 2016 because the second condition was rarely recorded in 2015 and 2016 (@sec-data-checks). The share was `r N$pct_mm17$text` in 2017 (@fig-mm-year) and `r N$pct_mm24$text` in 2024 (`r N$mm24_n$text` of `r N$tot2024$text` patients served).
+
+```{r}
+#| label: fig-mm-year
+#| fig-cap: !expr 'fcap("Proportion of patients with two or more conditions by year, 2015-2024", "unique patients (per cent of patients served in the year)", "The values of 2015 and 2016 are artefactually low because the second condition was rarely recorded in those years.")'
+#| fig-width: 12
+#| fig-height: 5
+# Multimorbidity by year (old figure 4); reads A$mm_year; writes outputs/tables/mm_year.csv
+d <- A$mm_year |> wcsv("mm_year")
+ggplot(d, aes(yr, pct_mm)) +
+  geom_line(color = DEEP, linewidth = 1.2) + geom_point(color = DEEP, size = 2) +
+  geom_text(aes(label = paste0(pct1(pct_mm), "%")), vjust = -0.8, size = 3, color = DEEP) +
+  scale_y_continuous(limits = c(0, max(d$pct_mm) * 1.2)) + yrx() +
+  labs(x = "Year", y = "Percent with two or more conditions (%)") + th()
+```
+
+### Patients served in 2024 {#sec-rq1-2024}
+
+**In 2024, hypertension and diabetes were the two most frequent conditions among patients served, and `r N$pph24$text` admissions with a cardiometabolic code cost IDR `r N$pph_cost24$text` trillion.** Of the patients served in 2024, `r N$ht24_share$text` had hypertension and `r N$dm24_share$text` had diabetes (@fig-2024-cond). The admissions cost IDR `r N$pph_cost24$text` trillion, or `r N$pph_cost_share24$text` of the IDR `r N$cost24$text` trillion spent on hospital claims that year.
+
+```{r}
+#| label: fig-2024-cond
+#| fig-cap: !expr 'fcap("Served patients by condition, 2024", "unique patients (weighted, millions)", "A patient with several conditions counts once for each condition.")'
+#| fig-width: 12
+#| fig-height: 5
+# Served patients by condition in 2024 (old figure 31); reads A$y2024$cond; writes outputs/tables/y2024_cond.csv
+d <- A$y2024$cond |> mutate(cond = factor(relab(cond), levels = rev(relab(cond)))) |> wcsv("y2024_cond")
+ggplot(d, aes(wt_pts / 1e6, cond, fill = as.character(cond))) + geom_col() +
+  geom_text(aes(label = fmt(wt_pts)), hjust = -0.08, size = 3, color = NAVY) +
+  scale_fill_manual(values = COND_COLS, guide = "none") +
+  scale_x_continuous(limits = c(0, max(d$wt_pts / 1e6) * 1.2), labels = scales::label_number(accuracy = 0.1)) +
+  labs(x = "Patients (millions)", y = NULL) + th()
+```
+
+## RQ2: Which conditions occur together? {#sec-rq2}
+
+**Diabetes with hypertension is the most frequent pair of conditions, held by `r N$pair1$text` of the patients, followed by hypertension with stroke (`r N$pair2$text`) and ischaemic heart disease with heart failure (`r N$pair3$text`).** Hypertension appears in four of the five most frequent pairs (@fig-cooccur). Stroke with chronic kidney disease is the least frequent pair, at `r N$pair_min$text`.
+
+```{r}
+#| label: fig-cooccur
+#| fig-cap: !expr 'fcap("Most frequently co-occurring pairs of conditions", "unique patients (per cent of all patients)", "Patients with both conditions of the pair.")'
+#| fig-width: 12
+#| fig-height: 6
+# Most frequent pairs of conditions (old figure 5); reads A$cooccur; writes outputs/tables/cooccur.csv
+d <- A$cooccur |> mutate(pair = paste(short_cond(cond_a), "+", short_cond(cond_b))) |> arrange(desc(wt_pts)) |> select(pair, raw_pts, wt_pts, pct_of_cm) |> wcsv("cooccur") |>
+  head(12) |> mutate(pair = factor(pair, levels = rev(pair)))
+ggplot(d, aes(pct_of_cm, pair)) +
+  geom_col(fill = BLUE) + geom_text(aes(label = paste0(pct1(pct_of_cm), "%")), hjust = -0.1, size = 3, color = NAVY) +
+  scale_x_continuous(limits = c(0, max(d$pct_of_cm) * 1.18)) +
+  labs(x = "Percent of cardiometabolic patients (%)", y = NULL) + th()
+```
+
+**Patients with chronic kidney disease or heart failure carry the other conditions most often.** Among patients with diabetes, `r N$dm_ht$text` also had hypertension. Of patients with chronic kidney disease, `r N$ckd_ht$text` had hypertension and `r N$ckd_dm$text` had diabetes. Among patients with heart failure, `r N$chf_ihd$text` also had ischaemic heart disease (@fig-cooccur-heat).
+
+```{r}
+#| label: fig-cooccur-heat
+#| fig-cap: !expr 'fcap("Co-occurrence matrix of the six conditions", "unique patients (per cent)", "Each column holds the patients with the condition on the horizontal axis, and each tile shows the per cent of those patients who also have the condition on the vertical axis. The diagonal is 100%.")'
+#| fig-width: 12
+#| fig-height: 6.5
+# Co-occurrence matrix (old figure 6); reads A$cooccur_matrix; writes outputs/tables/cooccur_matrix.csv
+d <- A$cooccur_matrix |> mutate(cond_a = factor(relab(cond_a), levels = names(COND_COLS)), cond_b = factor(relab(cond_b), levels = rev(names(COND_COLS)))) |>
+  select(cond_a, cond_b, pct) |> wcsv("cooccur_matrix")
+ggplot(d, aes(cond_a, cond_b, fill = pct)) +
+  geom_tile(color = "white", linewidth = 0.6) +
+  geom_text(aes(label = ifelse(is.na(pct), "-", paste0(pct1(pct), "%"))), size = 2.9, color = ifelse(d$pct > 50, "white", "#1f2937")) +
+  scale_fill_gradientn(colors = ARC_HEAT, na.value = "#f3f4f6", name = "% with the condition on the vertical axis") +
+  scale_x_discrete(labels = function(x) gsub(" \\(.*", "", x)) +
+  scale_y_discrete(labels = function(x) gsub(" \\(.*", "", x)) +
+  labs(x = "Has the condition", y = "Also has") +
+  th() + theme(axis.text.x = element_text(angle = 20, hjust = 1))
+```
+
+**Single conditions fill the first places among the combinations: hypertension alone (`r N$combo1$text`), diabetes alone (`r N$combo2$text`) and stroke alone (`r N$combo3$text`), and the most frequent combination of two conditions is diabetes with hypertension (`r N$combo_dmht$text`).** The twenty most frequent combinations account for `r N$combo_top20$text` of patients (@fig-combo).
+
+```{r}
+#| label: fig-combo
+#| fig-cap: !expr 'fcap("Most frequent combinations of conditions", "unique patients (per cent of all patients)", "DM = diabetes, HTN = hypertension, IHD = ischaemic heart disease, CHF = heart failure, STROKE = stroke, CKD = chronic kidney disease.")'
+#| fig-width: 12
+#| fig-height: 6.5
+# Most frequent combinations of conditions (old figure 7); reads A$combo_top; writes outputs/tables/combo_top.csv
+relabc <- function(combo) sapply(strsplit(combo, "\\+"), function(s) paste(toupper(s), collapse = "+"))
+d <- A$combo_top |> mutate(lab = relabc(combo)) |> select(lab, raw_pts, wt_pts, pct) |> wcsv("combo_top") |> head(14) |> mutate(lab = factor(lab, levels = rev(lab)))
+ggplot(d, aes(pct, lab)) + geom_col(fill = PURPLE) +
+  geom_text(aes(label = paste0(pct1(pct), "%")), hjust = -0.1, size = 3, color = NAVY) +
+  scale_x_continuous(limits = c(0, max(d$pct) * 1.18)) +
+  labs(x = "Percent of cardiometabolic patients (%)", y = NULL) + th()
+```
+
+## RQ3: In which order do the conditions appear, and which condition opens the sequence? {#sec-rq3}
+
+### The entry point {#sec-rq3-entry}
+
+**Hypertension opens the sequence for `r N$entry_htn$text` of the patients and diabetes for `r N$entry_dm$text`, so the two conditions together open the sequence for `r N$entry_htn_dm$text`.** Ischaemic heart disease opens the sequence for `r N$entry_ihd$text`, stroke for `r N$entry_stroke$text`, heart failure for `r N$entry_chf$text` and chronic kidney disease for `r N$entry_ckd$text` (@fig-entry). The entry point is the condition with the earliest claim date, so the entry point marks the condition detected first, not the condition that began first.
+
+```{r}
+#| label: fig-entry
+#| fig-cap: !expr 'fcap("Entry point into the cardiometabolic sequence, the first condition recorded", "unique patients (per cent)", "Share of patients whose earliest claim carries the condition; a tie on the same date is resolved in the order diabetes, hypertension, ischaemic heart disease, heart failure, stroke, chronic kidney disease.")'
+#| fig-width: 12
+#| fig-height: 5.5
+# Entry-point distribution (old figure 8); reads A$entry_dist; writes outputs/tables/entry_dist.csv
+d <- A$entry_dist |> mutate(entry_lab = factor(relab(entry_lab), levels = rev(relab(entry_lab)))) |> wcsv("entry_dist")
+ggplot(d, aes(pct, entry_lab, fill = entry_lab)) +
+  geom_col() + geom_text(aes(label = paste0(pct1(pct), "%")), hjust = -0.1, size = 3.2, color = NAVY) +
+  scale_fill_manual(values = COND_COLS, guide = "none") +
+  scale_x_continuous(limits = c(0, max(d$pct) * 1.18)) +
+  labs(x = "Percent of patients (%)", y = NULL) + th()
+```
+
+**The rule for ties moves the entry points, and the rule is a choice of the analysis.** Among all patients, `r N$tie_all$text` have two or more conditions first recorded on the same date, as do `r N$tie_mm$text` of patients with two or more conditions. Under the reverse rule for ties, diabetes opens the sequence for `r N$sens_dm_rev$text` of patients instead of `r N$sens_dm_asis$text`, and stroke for `r N$sens_stroke_rev$text` instead of `r N$sens_stroke_asis$text` (@tbl-sens-entry-dist). Hypertension stays the most frequent entry point under each rule.
+
+### Time to the second condition {#sec-rq3-time}
+
+**A second condition follows the first within a median of `r N$pt_min$text` to `r N$pt_max$text` months, and the means of `r N$pt_mean_min$text` to `r N$pt_mean_max$text` months show a long tail.** The median is shortest for diabetes as the entry point, at `r N$pt_dm$text` months, and longest for stroke and heart failure, at `r N$pt_max$text` months (@fig-progtime). A median under three months for every entry point agrees with the many patients with both conditions recorded on the same claim or soon after.
+
+```{r}
+#| label: fig-progtime
+#| fig-cap: !expr 'fcap("Median time from the entry point to the second condition", "months, patients who progress to two or more conditions", "The time is measured between the first claim dates of the two conditions.")'
+#| fig-width: 12
+#| fig-height: 5
+# Median time from the entry point to the second condition (old figure 9); reads A$progression_time; writes outputs/tables/progression_time.csv
+d <- A$progression_time |> arrange(median_months) |> mutate(entry_lab = factor(relab(entry_lab), levels = rev(relab(entry_lab)))) |> select(entry_lab, n, median_months, mean_months) |> wcsv("progression_time")
+ggplot(d, aes(median_months, entry_lab, fill = entry_lab)) +
+  geom_col() + geom_text(aes(label = paste0(pct1(median_months), " mo")), hjust = -0.1, size = 3, color = NAVY) +
+  scale_fill_manual(values = COND_COLS, guide = "none") +
+  scale_x_continuous(limits = c(0, max(d$median_months) * 1.2)) +
+  labs(x = "Median months", y = NULL) + th()
+```
+
+### Transitions from the first to the second condition {#sec-rq3-trans}
+
+**The most frequent transitions run from diabetes to hypertension (`r N$tr1$text` of the transitions), from hypertension to stroke (`r N$tr2$text`) and from ischaemic heart disease to heart failure (`r N$tr3$text`).** Hypertension to ischaemic heart disease follows at `r N$tr4$text`. Hypertension to diabetes, the reverse of the most frequent transition, accounts for `r N$tr5$text` (@fig-transition). The frequency of diabetes before hypertension partly reflects the rule for ties, because the rule places diabetes first when both conditions are recorded on the same date.
+
+```{r}
+#| label: fig-transition
+#| fig-cap: !expr 'fcap("Ordered transitions from the first condition to the second condition", "unique patients (per cent of all first-to-second transitions)", "Patients with two or more conditions; the twelve most frequent of twenty transitions.")'
+#| fig-width: 12
+#| fig-height: 6
+# Ordered transitions (old figure 10); reads A$transition; writes outputs/tables/transition.csv
+d <- A$transition |> mutate(lab = paste(short_cond(from_lab), "->", short_cond(to_lab)), from_lab = relab(from_lab)) |> select(lab, from_lab, raw_pts, wt_pts, pct) |> wcsv("transition") |>
+  head(12) |> mutate(lab = factor(lab, levels = rev(lab)))
+ggplot(d, aes(pct, lab, fill = from_lab)) +
+  geom_col() + geom_text(aes(label = paste0(pct1(pct), "%")), hjust = -0.1, size = 3, color = NAVY) +
+  scale_fill_manual(values = COND_COLS, name = NULL, labels = function(x) gsub(" \\(.*", "", x)) +
+  scale_x_continuous(limits = c(0, max(d$pct) * 1.18)) +
+  labs(x = "Percent of transitions (%)", y = NULL) + th() + guides(fill = guide_legend(nrow = 2))
+```
+
+## RQ4: How many admissions carry a cardiometabolic diagnosis, and how do the admissions differ? {#sec-rq4}
+
+### Admissions by year {#sec-rq4-year}
+
+**Admissions with a code of diabetes, hypertension, ischaemic heart disease, heart failure or stroke rose from `r N$pph2017$text` in 2017 to `r N$pph2024$text` in 2024, and `r N$pph_pts_share$text` of the patients in the sample had at least one such admission.** The broad definition counts admissions with the listed codes as potentially preventable admissions (@sec-data-sources). The weighted number was `r N$pph2019$text` in 2019, fell to `r N$pph2020$text` in 2020 and `r N$pph2021$text` in 2021, and reached `r N$pph2024$text` in 2024 (@fig-pph-year). In 2024, there were `r N$pph_per100$text` admissions per 100 patients served.
+
+```{r}
+#| label: fig-pph-year
+#| fig-cap: !expr 'fcap("Potentially preventable admissions by year, 2015-2024", "inpatient episodes (weighted, thousands)", "Inpatient claims with a code of diabetes, hypertension, ischaemic heart disease, heart failure or stroke.")'
+#| fig-width: 12
+#| fig-height: 5
+# Potentially preventable admissions by year (old figure 11); reads A$pph_year; writes outputs/tables/pph_year.csv
+d <- A$pph_year |> wcsv("pph_year")
+ggplot(d, aes(yr, wt_pph / 1e3)) +
+  geom_col(fill = DEEP) + geom_text(aes(label = fmt(wt_pph / 1e3)), vjust = -0.5, size = 2.8, color = NAVY) +
+  scale_y_continuous(limits = c(0, max(d$wt_pph / 1e3) * 1.15)) + yrx() +
+  labs(x = "Year", y = "Admissions (thousands)") + th()
+```
+
+### Admissions by number of conditions and by entry point {#sec-rq4-groups}
+
+**Admissions per patient rise steeply with the number of conditions, from `r N$pphpt_1$text` with one condition to `r N$pphpt_4$text` with four or more, and the share of patients ever admitted rises from `r N$anypph_1$text` to `r N$anypph_4$text`.** Admissions per patient were `r N$pphpt_2$text` with two conditions and `r N$pphpt_3$text` with three (@fig-pph-mm). The rise with the number of conditions is consistent with hypothesis H4. The claims cannot show whether the additional conditions cause the admissions or the admissions lead to the recording of the conditions.
+
+```{r}
+#| label: fig-pph-mm
+#| fig-cap: !expr 'fcap("Potentially preventable admissions per patient by number of conditions", "admissions per unique patient (weighted mean over the series)", "Conditions ever recorded in 2015-2024.")'
+#| fig-width: 12
+#| fig-height: 5
+# Admissions per patient by number of conditions (old figure 12); reads A$pph_by_mm; writes outputs/tables/pph_by_mm.csv
+d <- A$pph_by_mm |> mutate(mm_cat = factor(relab(mm_cat), levels = names(MM_COLS))) |> wcsv("pph_by_mm")
+ggplot(d, aes(mm_cat, pph_per_pt, fill = mm_cat)) +
+  geom_col() + geom_text(aes(label = pph_per_pt), vjust = -0.5, size = 3.4, color = NAVY) +
+  scale_fill_manual(values = MM_COLS, guide = "none") +
+  scale_y_continuous(limits = c(0, max(d$pph_per_pt) * 1.18)) +
+  labs(x = "Number of conditions", y = "Admissions per patient") + th()
+```
+
+**Diabetes as the entry point carries the most admissions per patient (`r N$pphpt_e_dm$text`), against `r N$pphpt_e_htn$text` for hypertension and `r N$pphpt_e_ckd$text` for chronic kidney disease, and the order holds among patients with one first condition.** Among patients with a single first condition, admissions per patient averaged `r N$sens_pph_dm$text` for diabetes and `r N$sens_pph_htn$text` for hypertension (@tbl-sens-entry-pph). With stroke as the entry point, `r N$anypph_e_stroke$text` of patients were ever admitted, compared with `r N$anypph_e_dm$text` for diabetes (@fig-entry-pph, @tbl-entry-outcome). Admissions per patient are highest for entry through diabetes, ischaemic heart disease and heart failure, and the claims cannot separate the entry point from the subsequent number of conditions.
+
+```{r}
+#| label: fig-entry-pph
+#| fig-cap: !expr 'fcap("Potentially preventable admissions per patient by entry point", "admissions per unique patient (weighted mean over the series)", "Entry point is the first condition recorded.")'
+#| fig-width: 12
+#| fig-height: 5.5
+# Admissions per patient by entry point (old figure 14); reads A$entry_outcome; writes outputs/tables/entry_outcome.csv
+d <- A$entry_outcome |> mutate(entry_lab = relab(entry_lab)) |> wcsv("entry_outcome") |> arrange(pph_per_pt) |> mutate(entry_lab = factor(entry_lab, levels = entry_lab))
+ggplot(d, aes(pph_per_pt, entry_lab, fill = entry_lab)) +
+  geom_col() + geom_text(aes(label = pph_per_pt), hjust = -0.15, size = 3.2, color = NAVY) +
+  scale_fill_manual(values = COND_COLS, guide = "none") +
+  scale_x_continuous(limits = c(0, max(d$pph_per_pt) * 1.2)) +
+  labs(x = "Admissions per patient", y = NULL) + th()
+```
+
+```{r}
+#| label: tbl-entry-outcome
+#| tbl-cap: "Entry point and downstream burden. Unit: unique patients"
+# Entry point and downstream burden (old Table 14); reads A$entry_outcome; writes outputs/tables/entry_outcome_table.csv
+t <- A$entry_outcome |> transmute(`Entry point` = relab(entry_lab), `Patients (sample)` = fmt(n_pts), `Patients (weighted)` = fmt(wt_pts),
+  `Progress to two or more conditions` = paste0(pct1(pct_progress_mm), "%"), `Mean conditions` = mean_ncond, `Ever admitted` = paste0(pct1(pct_any_pph), "%"),
+  `Admissions per patient` = pph_per_pt, `Spending per patient (IDR million)` = mean_cost_mil)
+wcsv(t, "entry_outcome_table")
+gt::gt(t) |> gt::tab_source_note(SRC) |> gfmt()
+```
+
+**Progression to two or more conditions is most frequent when diabetes opens the sequence (`r N$prog_dm$text`) and ischaemic heart disease (`r N$prog_ihd$text`), and least frequent for stroke (`r N$prog_stroke$text`).** Stroke has the lowest share of patients who progress and the highest share ever admitted (`r N$anypph_e_stroke$text`) (@fig-entry-progress). The claims cannot show why progression is least frequent after stroke. Death, a shorter follow-up and the recording of new conditions are possible explanations.
+
+```{r}
+#| label: fig-entry-progress
+#| fig-cap: !expr 'fcap("Progression to two or more conditions by entry point", "unique patients (per cent who progress)", "Share of patients with the entry point who have two or more conditions by the end of the series.")'
+#| fig-width: 12
+#| fig-height: 5.5
+# Progression to multimorbidity by entry point (old figure 15); reads A$entry_outcome; writes nothing new (same table as the entry-point figure)
+d <- A$entry_outcome |> mutate(entry_lab = relab(entry_lab)) |> arrange(pct_progress_mm) |> mutate(entry_lab = factor(entry_lab, levels = entry_lab))
+ggplot(d, aes(pct_progress_mm, entry_lab, fill = entry_lab)) +
+  geom_col() + geom_text(aes(label = paste0(pct1(pct_progress_mm), "%")), hjust = -0.1, size = 3.2, color = NAVY) +
+  scale_fill_manual(values = COND_COLS, guide = "none") +
+  scale_x_continuous(limits = c(0, max(d$pct_progress_mm) * 1.2)) +
+  labs(x = "Percent progressing (%)", y = NULL) + th()
+```
+
+### Readmission and the diagnoses behind the admissions {#sec-rq4-readmit}
+
+**After a potentially preventable admission, `r N$readmit30$text` of discharged admissions are followed by another admission within 30 days and `r N$readmit90$text` within 90 days.** The figures cover `r N$readmit_n$text` admissions in the sample with a complete discharge date (@fig-readmit).
+
+```{r}
+#| label: fig-readmit
+#| fig-cap: !expr 'fcap("Readmission after a potentially preventable admission", "inpatient episodes (per cent of admissions with a complete discharge date)", "A later potentially preventable admission of the same patient within 30 or 90 days of the discharge date.")'
+#| fig-width: 12
+#| fig-height: 4.5
+# Readmission within 30 and 90 days (old figure 16); reads A$readmit; writes outputs/tables/readmit.csv
+rd <- A$readmit
+d <- data.frame(jenis = c("30-day readmission", "90-day readmission"), pct = c(rd$readmit30_pct, rd$readmit90_pct))
+wcsv(data.frame(rd[, c("n_disc", "readmit30_pct", "readmit90_pct")]), "readmit")
+ggplot(d, aes(jenis, pct, fill = jenis)) + geom_col(width = 0.55) +
+  geom_text(aes(label = paste0(pct1(pct), "%")), vjust = -0.5, size = 4, color = NAVY) +
+  scale_fill_manual(values = c(GOLD, DEEP), guide = "none") + scale_y_continuous(limits = c(0, max(d$pct) * 1.2)) +
+  labs(x = NULL, y = "Percent (%)") + th()
+```
+
+**Many admissions with a cardiometabolic code have another condition as the principal diagnosis, so the count of potentially preventable admissions is an upper bound.** Of the admissions with the twenty most frequent principal diagnoses, `r N$dx_noncm$text` carry a principal diagnosis outside the six conditions, such as breathing abnormality, observation for suspected disease, dyspepsia, fever, abdominal pain or follow-up examination, and `r N$dx_blank$text` have a blank principal diagnosis (@fig-pph-dx). The most frequent principal diagnoses among the six conditions are type 2 diabetes (`r N$dx_e11$text`), heart failure (`r N$dx_i50$text`), stroke not specified as haemorrhage or infarction (`r N$dx_i64$text`) and essential hypertension (`r N$dx_i10$text`).
+
+```{r}
+#| label: fig-pph-dx
+#| fig-cap: !expr 'fcap("Principal diagnoses of potentially preventable admissions", "inpatient episodes (weighted, thousands)", "The twelve most frequent three-character ICD-10 codes of the principal diagnosis.")'
+#| fig-width: 12
+#| fig-height: 6
+# Principal diagnoses of admissions (old figure 17); reads A$pph_dx; writes outputs/tables/pph_dx.csv
+d <- A$pph_dx |> wcsv("pph_dx") |> head(12) |> mutate(lab = paste0(icd, " ", substr(name, 1, 32))) |> mutate(lab = factor(lab, levels = rev(lab)))
+ggplot(d, aes(wt / 1e3, lab)) + geom_col(fill = NAVY) +
+  geom_text(aes(label = fmt(wt / 1e3)), hjust = -0.1, size = 2.8, color = NAVY) +
+  scale_x_continuous(limits = c(0, max(d$wt / 1e3) * 1.18)) +
+  labs(x = "Admissions (thousands)", y = NULL) + th()
+```
+
+## RQ5: What do the claims cost, and how is the spending distributed? {#sec-rq5}
+
+### Spending by year {#sec-rq5-year}
+
+**The verified amount of the hospital claims rose from IDR `r N$cost2015$text` trillion in 2015 to IDR `r N$cost2024$text` trillion in 2024, a rise of `r N$cost_fold$text` times, while the mean amount of a claim fell from IDR `r N$mean2015$text` million to IDR `r N$mean2024$text` million.** The amount fell from IDR `r N$cost2019$text` trillion in 2019 to IDR `r N$cost2020$text` trillion in 2020, down `r N$cost_fall2020$text` (@fig-cost-year). The number of claims with an amount in the sample rose from `r N$claims2015$text` in 2015 to `r N$claims2024$text` in 2024, so the increase in total amount comes from the number of claims; the mean amount of a claim fell. The figure shows each year's amount separately, without adding amounts across years.
+
+```{r}
+#| label: fig-cost-year
+#| fig-cap: !expr 'fcap("Spending on hospital claims by year, 2015-2024", "IDR trillion (weighted national projection)", "Verified amount (FKL48) of claims that carry a cardiometabolic code; each year stands alone.")'
+#| fig-width: 12
+#| fig-height: 5
+# Spending by year (old figure 18); reads A$cost_year_std; writes outputs/tables/cost_year.csv
+d <- A$cost_year_std |> select(yr, n_claims_raw, cost_bil_insample, cost_bil_proj, mean_cost) |> wcsv("cost_year")
+ggplot(d, aes(yr, cost_bil_proj / 1e3)) +
+  geom_col(fill = TEAL) + geom_text(aes(label = pct1(cost_bil_proj / 1e3)), vjust = -0.5, size = 2.9, color = NAVY) +
+  scale_y_continuous(limits = c(0, max(d$cost_bil_proj / 1e3) * 1.15)) + yrx() +
+  labs(x = "Year", y = "Spending (IDR trillion)") + th()
+```
+
+### Spending by condition and by number of conditions {#sec-rq5-groups}
+
+**Diabetes carries the largest amount over the ten years, IDR `r N$cc_dm$text` trillion, followed by chronic kidney disease with IDR `r N$cc_ckd$text` trillion and ischaemic heart disease with IDR `r N$cc_ihd$text` trillion.** Each claim counts toward every condition coded on the claim, so the six condition amounts sum to IDR `r N$cc_sum$text` trillion against a total of IDR `r N$cost_total$text` trillion (@fig-cost-cond). Dialysis procedures alone account for IDR `r N$cbg_dial$text` trillion, or `r N$cbg_dial_share$text` of the total. Chronic kidney disease ranks second by spending despite being the least frequent of the six conditions (@fig-cbg).
+
+```{r}
+#| label: fig-cost-cond
+#| fig-cap: !expr 'fcap("Spending by condition over 2015-2024", "IDR trillion (weighted national projection)", "Verified amount (FKL48) of claims carrying the ICD-10 code of the condition; a claim with several conditions counts for each.")'
+#| fig-width: 12
+#| fig-height: 5
+# Spending by condition (old figure 19); reads A$cost_cond; writes outputs/tables/cost_cond.csv
+d <- A$cost_cond |> mutate(cond = factor(relab(cond), levels = rev(relab(cond)))) |> select(key, cond, n_claims, total_bil) |> wcsv("cost_cond")
+ggplot(d, aes(total_bil / 1e3, cond, fill = as.character(cond))) +
+  geom_col() + geom_text(aes(label = pct1(total_bil / 1e3)), hjust = -0.1, size = 3, color = NAVY) +
+  scale_fill_manual(values = COND_COLS, guide = "none") +
+  scale_x_continuous(limits = c(0, max(d$total_bil / 1e3) * 1.18)) +
+  labs(x = "Spending (IDR trillion)", y = NULL) + th()
+```
+
+```{r}
+#| label: fig-cbg
+#| fig-cap: !expr 'fcap("Payment groups (INA-CBG) with the largest spending", "IDR trillion (weighted national projection)", "The twelve groups with the largest verified amount (FKL48) among claims carrying a cardiometabolic code; the names of the groups are those of the payment schedule.")'
+#| fig-width: 12
+#| fig-height: 6
+# INA-CBG groups with the largest spending (old figure 22); reads A$cbg_top; writes outputs/tables/cbg_top.csv
+d <- A$cbg_top |> wcsv("cbg_top") |> head(12) |> mutate(cbg = factor(cbg, levels = rev(cbg)))
+ggplot(d, aes(total_bil_idr / 1e3, cbg)) + geom_col(fill = TEAL) +
+  geom_text(aes(label = pct1(total_bil_idr / 1e3)), hjust = -0.1, size = 2.8, color = NAVY) +
+  scale_x_continuous(limits = c(0, max(d$total_bil_idr / 1e3) * 1.2)) +
+  labs(x = "Spending (IDR trillion)", y = NULL) + th()
+```
+
+**The mean spending per patient rises with the number of conditions, from IDR `r N$mc_1$text` million with one condition to IDR `r N$mc_4$text` million with four or more conditions.** Patients with four or more conditions make up `r N$pct_4$text` of patients and account for IDR `r N$tc_4$text` trillion, or `r N$tc_4_share$text` of the total (@fig-cost-mm).
+
+```{r}
+#| label: fig-cost-mm
+#| fig-cap: !expr 'fcap("Mean spending per patient by number of conditions", "IDR million per unique patient over the series", "Verified amount (FKL48); conditions ever recorded in 2015-2024.")'
+#| fig-width: 12
+#| fig-height: 5
+# Spending per patient by number of conditions (old figure 20); reads A$cost_mm; writes outputs/tables/cost_mm.csv
+d <- A$cost_mm |> mutate(mm_cat = factor(relab(mm_cat), levels = names(MM_COLS))) |> wcsv("cost_mm")
+ggplot(d, aes(mm_cat, mean_cost_mil, fill = mm_cat)) +
+  geom_col() + geom_text(aes(label = pct1(mean_cost_mil)), vjust = -0.5, size = 3.4, color = NAVY) +
+  scale_fill_manual(values = MM_COLS, guide = "none") +
+  scale_y_continuous(limits = c(0, max(d$mean_cost_mil) * 1.18)) +
+  labs(x = "Number of conditions", y = "Mean spending (IDR million)") + th()
+```
+
+### Concentration of spending {#sec-rq5-conc}
+
+**Spending concentrates in a few patients: the highest 1% of patients carry `r N$par1$text` of the spending and the highest 10% carry `r N$par10$text`.** The highest 5% account for `r N$par5$text` and the highest 20% for `r N$par20$text` (@fig-pareto). A review of studies of high-cost patients found shares of `r N$wam1$text`, `r N$wam5$text` and `r N$wam10$text` for the highest 1%, 5% and 10% of patients within a year [@wammes2018], whereas the JKN shares cover the ten-year series. Admissions with a cardiometabolic code account for IDR `r N$pph_cost_total$text` trillion of IDR `r N$cost_total$text` trillion, or `r N$pph_cost_total_share$text` of total spending.
+
+```{r}
+#| label: fig-pareto
+#| fig-cap: !expr 'fcap("Concentration of spending by cost rank of the patient", "unique patients (per cent of spending)", "Weighted cumulative share of the verified amount (FKL48) carried by the highest 1, 5, 10 and 20 per cent of patients, ranked by the amount over 2015-2024.")'
+#| fig-width: 12
+#| fig-height: 5
+# Concentration of spending (old figure 21); reads A$pareto; writes outputs/tables/pareto.csv
+d <- A$pareto |> mutate(lab = paste0("Top ", top_pct, "%")) |> wcsv("pareto")
+ggplot(d, aes(factor(lab, levels = lab), spend_share, group = 1)) +
+  geom_col(fill = PURPLE) + geom_text(aes(label = paste0(pct1(spend_share), "%")), vjust = -0.5, size = 3.6, color = NAVY) +
+  scale_y_continuous(limits = c(0, 100)) +
+  labs(x = "Patient group (cost rank)", y = "Spending share (%)") + th()
+```
+
+## RQ6: Where do the patients live, and who are the patients? {#sec-rq6}
+
+### Place {#sec-rq6-place}
+
+**Java holds `r N$java_share$text` of the patients against `r N$java_members$text` of the members, and Maluku-Papua holds `r N$mp_share$text` of the patients against `r N$mp_members$text` of the members.** Sumatera accounts for `r N$sum_share$text` of patients (@fig-island). The served rate per 100,000 members ranges from `r N$rate_lo$text` in `r N$rate_lo_name$text` to `r N$rate_hi$text` in `r N$rate_hi_name$text`. The lowest rates are in Papua, Papua Barat, Maluku Utara, Nusa Tenggara Timur and Maluku (@fig-served-rate and @fig-mm-map). The lower rates agree with hypothesis H6, and the claims cannot separate lower access to hospital care from lower need or lower recording.
+
+```{r}
+#| label: fig-island
+#| fig-cap: !expr 'fcap("Cardiometabolic patients by island group", "unique patients (weighted, millions)", "Island group of the province recorded on the claims of the patient.")'
+#| fig-width: 12
+#| fig-height: 5
+# Patients by island group (old figure 23); reads A$geo_island; writes outputs/tables/geo_island.csv
+d <- A$geo_island |> wcsv("geo_island") |> mutate(island = factor(island, levels = rev(island)))
+ggplot(d, aes(wt_pts / 1e6, island, fill = island)) + geom_col() +
+  geom_text(aes(label = paste0(pct1(pct), "%")), hjust = -0.1, size = 3.2, color = NAVY) +
+  scale_fill_manual(values = ISL_COLS, guide = "none") + scale_x_continuous(limits = c(0, max(d$wt_pts / 1e6) * 1.18)) +
+  labs(x = "Patients (millions)", y = NULL) + th()
+```
+
+```{r}
+#| label: fig-served-rate
+#| fig-cap: !expr 'fcap("Cardiometabolic patients served per 100,000 JKN members, highest twenty provinces", "unique patients per 100,000 members", "Weighted patients divided by weighted members of the province; a cumulative proportion over 2015-2024.")'
+#| fig-width: 12
+#| fig-height: 7
+# Served rate per 100,000 members, highest twenty provinces (old figure 25); reads A$served_rate_prov; writes outputs/tables/served_rate_prov.csv
+d <- A$served_rate_prov |> mutate(island = as.character(island)) |> wcsv("served_rate_prov") |> head(20) |> arrange(cm_rate_per100k) |> mutate(prov_name = factor(prov_name, levels = prov_name))
+ggplot(d, aes(cm_rate_per100k, prov_name, fill = island)) + geom_col() +
+  geom_text(aes(label = fmt(cm_rate_per100k)), hjust = -0.1, size = 2.7, color = NAVY) +
+  scale_fill_manual(values = ISL_COLS, name = NULL) + scale_x_continuous(limits = c(0, max(d$cm_rate_per100k) * 1.18)) +
+  labs(x = "Per 100,000 members", y = NULL) + th() + guides(fill = guide_legend(nrow = 1))
+```
+
+```{r}
+#| label: fig-mm-map
+#| fig-cap: !expr 'fcap("Cardiometabolic patients served per 100,000 JKN members, by province", "unique patients per 100,000 members", "Weighted patients divided by weighted members of the province; the provinces of Papua are drawn as one region.")'
+#| fig-width: 12
+#| fig-height: 5
+# Map of the served rate per 100,000 members by province (old figure 26); reads A$served_rate_prov and geo/; writes nothing new
+dmap <- A$served_rate_prov |> dplyr::filter(!grepl("diketahui|unknown", prov_name, ignore.case = TRUE))
+.m <- arc_map(dmap, region = "prov_name", value = "cm_rate_per100k", level = "province", legend = "per 100k", palette = "burden", collapse_papua = TRUE, write = FALSE)
+.m$plot
+```
+
+**The share of patients with two or more conditions ranges from `r N$mm_prov_min$text` in `r N$mm_prov_min_name$text` to `r N$mm_prov_max$text` in `r N$mm_prov_max_name$text`, and Java holds four of the five highest values.** Large differences among provinces with few patients in the sample warrant caution with small-province estimates (@fig-geo-mm).
+
+```{r}
+#| label: fig-geo-mm
+#| fig-cap: !expr 'fcap("Share of patients with two or more conditions by province, highest twenty provinces", "unique patients (per cent of the patients of the province)", "Patients with two or more of the six conditions ever recorded.")'
+#| fig-width: 12
+#| fig-height: 7
+# Multimorbidity by province, highest twenty (old figure 24); reads A$geo_mm; writes outputs/tables/geo_mm.csv
+d <- A$geo_mm |> mutate(island = as.character(island)) |> select(prov, prov_name, island, wt_pts, pct_mm, pph_per1k) |> wcsv("geo_mm") |> head(20) |> arrange(pct_mm) |> mutate(prov_name = factor(prov_name, levels = prov_name))
+ggplot(d, aes(pct_mm, prov_name, fill = island)) + geom_col() +
+  geom_text(aes(label = paste0(pct1(pct_mm), "%")), hjust = -0.1, size = 2.7, color = NAVY) +
+  scale_fill_manual(values = ISL_COLS, name = NULL) + scale_x_continuous(limits = c(0, max(d$pct_mm) * 1.18)) +
+  labs(x = "Percent with two or more conditions (%)", y = NULL) + th() + guides(fill = guide_legend(nrow = 1))
+```
+
+### Membership segment, age and sex {#sec-rq6-who}
+
+**The served rate per 1,000 members is highest in the non-worker segment, at `r N$seg_nw$text`, and lowest in the regionally subsidised segment, at `r N$seg_apbd$text`.** The served rate is `r N$seg_pbpu$text` in the self-paying segment, `r N$seg_ppu$text` in the formal-sector segment and `r N$seg_apbn$text` in the centrally subsidised segment. Of non-PBI patients, `r N$mm_nonpbi$text` have two or more conditions, compared with `r N$mm_pbi$text` of PBI patients. The shares ever admitted with a cardiometabolic code were `r N$pph_pbi$text` of PBI patients and `r N$pph_nonpbi$text` of non-PBI patients (@fig-equity-seg). Subsidised members have a lower served rate per member, and subsidised patients who reach hospital have fewer conditions, with a larger share ever admitted. The pattern may reflect a later arrival at hospital, and the claims cannot separate the pattern from differences in need.
+
+```{r}
+#| label: fig-equity-seg
+#| fig-cap: !expr 'fcap("Multimorbidity and admissions by membership segment", "unique patients (per cent of the patients of the segment)", "PBI = subsidised members; non-PBI = all other members.")'
+#| fig-width: 12
+#| fig-height: 5
+# Multimorbidity and admissions by PBI and non-PBI segment (old figure 27); reads A$equity_segment and the patient file pt; writes
+# outputs/tables/equity_segment.csv. Disclosure control: the companion table counts the patients without a recorded segment (fewer than 10 in the
+# sample) with non-PBI, as the segment table counts them with non-workers, so that no group under 10 is left to subtraction from the cohort total.
+d <- A$equity_segment |> filter(pbi != "Missing") |> mutate(pbi = relab(pbi))
+pt |> mutate(pbi = ifelse(pbi %in% c("Non-PBI", "Missing"), "Non-PBI or missing", pbi)) |> group_by(pbi) |>
+  summarise(n_pts = n(), wt_pts = round(sum(w)), pct_mm = round(100 * weighted.mean(multimorbid, w), 1),
+            pct_pph = round(100 * weighted.mean(any_pph, w), 1), median_cost = round(median(total_cost, na.rm = TRUE)), .groups = "drop") |>
+  mutate(pbi = relab(pbi)) |> wcsv("equity_segment")
+dd <- d |> select(pbi, pct_mm, pct_pph) |> tidyr::pivot_longer(-pbi)
+dd$name <- recode(dd$name, pct_mm = "% with two or more conditions", pct_pph = "% ever admitted")
+ggplot(dd, aes(pbi, value, fill = name)) + geom_col(position = "dodge") +
+  geom_text(aes(label = paste0(pct1(value), "%")), position = position_dodge(0.9), vjust = -0.4, size = 3, color = NAVY) +
+  scale_fill_manual(values = c(BLUE, DEEP), name = NULL) + scale_y_continuous(limits = c(0, max(dd$value) * 1.2)) +
+  labs(x = NULL, y = "Percent (%)") + th()
+```
+
+**Multimorbidity and admission rise with age: the mean number of conditions is `r N$nc_u18$text` in patients under 18 years and `r N$nc_60$text` in patients aged 60 years and older, and the share ever admitted is `r N$pph_age_u18$text` against `r N$pph_age_60$text`.** Patients aged 40 to 59 years account for `r N$age4059_pat$text` of patients against `r N$age4059_mem$text` of members, and patients aged 60 years and older account for `r N$age60_pat$text` of patients against `r N$age60_mem$text` of members (@fig-equity-age). Women account for `r N$female_pat$text` of patients against `r N$female_mem$text` of members, and `r N$mm_male$text` of men and `r N$mm_female$text` of women have two or more conditions (@tbl-equity-sex and @tbl-table1).
+
+```{r}
+#| label: fig-equity-age
+#| fig-cap: !expr 'fcap("Mean number of conditions by age group", "conditions per unique patient (weighted mean)", "Age is the year of the first claim minus the year of birth.")'
+#| fig-width: 12
+#| fig-height: 5
+# Mean number of conditions by age group (old figure 28); reads A$equity_age; writes outputs/tables/equity_age.csv
+d <- A$equity_age |> wcsv("equity_age")
+ggplot(d, aes(age_kat, mean_ncond, fill = age_kat)) + geom_col() +
+  geom_text(aes(label = mean_ncond), vjust = -0.5, size = 3.4, color = NAVY) +
+  scale_fill_manual(values = c(GREEN, BLUE, TEAL, NAVY)[seq_len(nrow(d))], guide = "none") + scale_y_continuous(limits = c(0, max(d$mean_ncond) * 1.18)) +
+  labs(x = "Age group", y = "Mean conditions") + th()
+```
+
+```{r}
+#| label: tbl-table1
+#| tbl-cap: "Characteristics of the cardiometabolic patients and of the JKN members of the sample. Unit: unique persons (per cent, weighted)"
+# Characteristics of the patients against the members (old Table 28); reads A$table1; writes outputs/tables/table1.csv
+t1 <- A$table1 |> filter(!is.na(level)) |>
+  transmute(Characteristic = relab_char(char), Category = relab(level),
+            `All patients (%)` = ifelse(is.na(Overall), "-", pct1(Overall)), `Patients with two or more conditions (%)` = ifelse(is.na(Multimorbid), "-", pct1(Multimorbid)),
+            `Members (%)` = ifelse(is.na(GeneralPop), "-", pct1(GeneralPop)))
+wcsv(t1, "table1")
+gt::gt(t1, groupname_col = "Characteristic") |> gt::tab_source_note(paste0(SRC, " Members = deduplicated membership file of the regular sample.")) |> gfmt()
+```
+
+## RQ7: How do the patients served compare with the prevalence found in household surveys? {#sec-rq7}
+
+**Measured hypertension affects `r N$r23_ht$text` of adults in the community and diabetes `r N$r23_dm$text`, far above the share of members who reach a hospital with the conditions.** Hospital claims over ten years record `r N$ever_htn_m$text` million patients with hypertension, compared with `r N$r23_ht_cases$text` million adults with measured hypertension in 2023 (@fig-risk-cond). The figures are indicative only because the survey counts adults in one year, while the claims count patients of all ages over ten years. For stroke and chronic kidney disease, the numbers of hospital patients ever recorded were `r N$ever_stroke_m$text` million and `r N$ever_ckd_m$text` million, above the `r N$r23_stroke_cases$text` million and `r N$r23_ckd_cases$text` million adults who report a history of the respective conditions. Self-reported history misses undiagnosed disease and fatal acute events, and the survey figures for stroke and kidney disease are underestimates.
+
+```{r}
+#| label: fig-risk-cond
+#| fig-cap: !expr 'fcap("Community prevalence of the conditions in adults aged 15 years and older, 2018 and 2023", "adults aged 15 years and older (per cent, weighted)", "Hypertension is the measured status, diabetes in 2023 is the status from laboratory results and history and in 2018 the history only, and stroke and kidney disease are the history of a diagnosis.", src = SRC_RK)'
+#| fig-width: 12
+#| fig-height: 5
+# Community prevalence by condition (old figure 29); reads RK; writes outputs/tables/riskesdas_cond.csv
+r18 <- RK$r2018$percond; r23 <- RK$r2023$percond
+clab <- c(htn = "Hypertension (measured)", dm = "Diabetes", stroke = "Stroke (history)", ckd = "Kidney disease (history)")
+d <- bind_rows(data.frame(cond = clab[r18$cond], year = "2018 (Riskesdas)", prev = r18$prev, cases = r18$cases),
+               data.frame(cond = clab[r23$cond], year = "2023 (SKI)", prev = r23$prev, cases = r23$cases))
+wcsv(transform(d, prev = round(prev, 1), cases = round(cases)), "riskesdas_cond")
+d$cond <- factor(d$cond, levels = clab)
+ggplot(d, aes(cond, prev, fill = year)) + geom_col(position = "dodge") +
+  geom_text(aes(label = paste0(pct1(prev), "%")), position = position_dodge(0.9), vjust = -0.4, size = 3, color = NAVY) +
+  scale_fill_manual(values = c(BLUE, TEAL), name = NULL) + scale_y_continuous(limits = c(0, max(d$prev) * 1.18)) +
+  labs(x = NULL, y = "Prevalence (%)") + th()
+```
+
+**The share of adults with two or more of four conditions is `r N$r18_mm$text` in 2018 and `r N$r23_mm$text` in 2023, against `r N$pct_mm$text` of hospital patients with two or more of six conditions, and the three figures are not comparable.** The community figures cover four conditions among all adults, whereas the claims figure covers six conditions among patients (@fig-risk-mm and @tbl-risk-mm). Among adults with at least one of the four conditions, `r N$r23_aff$text` had two or more in 2023 and `r N$r18_aff$text` in 2018. The 2023 community figure uses the laboratory subsample. The rise from 2018 to 2023 partly reflects the diabetes measure (laboratory results and history in 2023, history only in 2018).
+
+```{r}
+#| label: fig-risk-mm
+#| fig-cap: !expr 'fcap("Multimorbidity in the community and among hospital patients", "per cent (community: adults with two or more of four conditions; claims: patients with two or more of six conditions)", "The definitions are not identical: the denominators and the conditions counted differ.", src = "Source: Riskesdas 2018 and SKI 2023 (community); BPJS Kesehatan Sample Data, regular sample, 2015-2024 (claims).")'
+#| fig-width: 12
+#| fig-height: 4.8
+# Multimorbidity in the community against the claims (old figure 30); reads RK and A$mm_dist; writes outputs/tables/riskesdas_mm.csv
+d <- data.frame(sumber = c("Community 2018\n(2+ of 4)", "Community 2023\n(2+ of 4)", "JKN hospital\npatients (2+ of 6)"), pct = c(RK$r2018$mm$mm2, RK$r2023$mm$mm2, 100 * weighted.mean(pt$ncond >= 2, pt$w)))
+wcsv(transform(d, pct = round(pct, 1)), "riskesdas_mm")
+d$sumber <- factor(d$sumber, levels = d$sumber)
+ggplot(d, aes(sumber, pct, fill = sumber)) + geom_col(width = 0.6) +
+  geom_text(aes(label = paste0(pct1(pct), "%")), vjust = -0.5, size = 3.8, color = NAVY) +
+  scale_fill_manual(values = c(BLUE, TEAL, NAVY), guide = "none") + scale_y_continuous(limits = c(0, max(d$pct) * 1.2)) +
+  labs(x = NULL, y = "Percent (%)") + th()
+```
+
+```{r}
+#| label: tbl-risk-mm
+#| tbl-cap: "Community and claims multimorbidity. Unit: see the definition in each row"
+# Community and claims multimorbidity (old Table 30); reads RK and pt; writes outputs/tables/riskesdas_mm_table.csv
+t <- data.frame(Source = c("Community 2018 (Riskesdas)", "Community 2023 (SKI)", "JKN hospital patients (claims)"),
+                `Definition` = c("Two or more of four conditions (hypertension, diabetes, stroke, kidney disease), adults", "Two or more of four conditions (hypertension, diabetes, stroke, kidney disease), adults",
+                                 "Two or more of six conditions, patients with a hospital claim"),
+                `Percent` = c(paste0(pct1(RK$r2018$mm$mm2), "%"), paste0(pct1(RK$r2023$mm$mm2), "%"), paste0(pct1(100 * weighted.mean(pt$ncond >= 2, pt$w)), "%")), check.names = FALSE)
+wcsv(t, "riskesdas_mm_table")
+gt::gt(t) |> gt::tab_source_note("Source: Riskesdas 2018 and SKI 2023; BPJS Kesehatan Sample Data. The definitions are not identical, and the percentages are compared with care.") |> gfmt()
+```

@@ -1,0 +1,43 @@
+# Data {#sec-data}
+
+## Sources and cohort {#sec-data-sources}
+
+**The analysis uses the regular sample of the BPJS Kesehatan Sample Data, a sample covering about one per cent of households, and two household surveys.** The BPJS Kesehatan Sample Data include the membership file and claims from hospitals (FKRTL) and primary-care facilities (FKTP) for sampled members from 2015 to 2024. The regular sample provides a valid frame for estimating trends and rates among JKN members. Each member's PSTV15 weight projects the member to the national population of members. The community comparison uses two national household surveys of adults, Riskesdas 2018 and the Indonesia Health Survey (SKI) 2023 [@riskesdas2018; @ski2023].
+
+**A patient is a member with at least one hospital claim from 2015 to 2024 coded for one of six cardiometabolic conditions.** The six conditions and codes in the International Classification of Diseases, tenth revision (ICD-10), are diabetes mellitus (E10 to E14), hypertension (I10, I12 and I15), ischaemic heart disease (I20 to I25), heart failure (I50), stroke (I60 to I69) and chronic kidney disease (N18). The analysis searches for a condition code in the claim's primary diagnosis (FKL15A), secondary diagnoses (FKL16, FKL17A and FKL18) and further diagnoses field (SDX). The cohort holds `r N$n_pts$text` patients with `r N$n_ev$text` hospital claims, and the weighted cohort is `r N$n_wt$text` patients (@tbl-cohort-flow).
+
+```{r}
+#| label: tbl-cohort-flow
+#| tbl-cap: "Construction of the cohort. Unit: unique members (sample)"
+# Cohort construction (old Table 1): reads A$cohort_flow; writes outputs/tables/cohort_flow.csv.
+CF <- A$cohort_flow
+cf <- data.frame(
+  Stage = c("Members in the regular sample (membership file)", "Members with at least one hospital claim of any kind",
+            "Patients with a hospital claim for a cardiometabolic condition (the cohort of the analysis)",
+            "Patients of the cohort with at least one admission with a cardiometabolic code (potentially preventable admission)",
+            "Members with a cardiometabolic diagnosis in a primary-care contact (counted separately from the cohort)"),
+  `Unique members (sample)` = c(CF$member_cohort, CF$any_fkrtl_claim, CF$cm_fkrtl_pts, CF$pph_pts, CF$cm_fktp_pts), check.names = FALSE)
+wcsv(cf, "cohort_flow")
+cf$`Unique members (sample)` <- fmt(cf$`Unique members (sample)`)
+gt::gt(cf) |> gt::tab_source_note(SRC) |> gfmt()
+```
+
+*Note.* Among all members of the sample, the last row counts members with a cardiometabolic diagnosis in a primary-care contact. The count is larger than the cohort, because the cohort is defined by hospital claims, and the row is not a stage of the cohort.
+
+**The report defines five terms here and uses the definitions throughout.** *Multimorbidity* means two or more of the six conditions in a patient at any time in the series, and within a single year where specified. The *entry point* is the condition with the earliest claim date. The rule for ties on the same date gives priority to diabetes, hypertension, ischaemic heart disease, heart failure, stroke and chronic kidney disease, in the listed order. A *potentially preventable admission* is an inpatient claim with a code of diabetes, hypertension, ischaemic heart disease, heart failure or stroke in any diagnosis field. The definition is broad because the condition can appear outside the main diagnosis field, and chronic kidney disease alone does not make an admission potentially preventable. *Spending* uses the verified amount of the claim (FKL48) from claims with a positive amount and covers every hospital claim with a cardiometabolic code. The *served rate* is the weighted number of patients divided by the weighted number of members, per 100,000 members.
+
+## Units of analysis {#sec-data-units}
+
+**The paper uses three units and identifies the unit in each exhibit.** A *patient* is a unique person, counted once in analyses of prevalence, co-occurrence, sequence, entry point, equity and concentration of spending. A *claim* is one hospital service, and one patient has many claims, so utilisation, spending and INA-CBG groups count claims. An *admission* is one inpatient claim, the unit used to count potentially preventable admissions and readmission. Weighted figures are national projections from the sample. The tables show counts in the sample beside the weighted figures.
+
+## Community survey data {#sec-data-survey}
+
+**Community prevalence among adults aged 15 years and older comes from the harmonised files of Riskesdas 2018 and SKI 2023.** The surveys classify hypertension by measured blood pressure status. Diabetes in 2023 is the final status from laboratory results and history, whereas diabetes in 2018 uses only history of diagnosis, so the two years are not fully comparable. The surveys use a history of diagnosis by a doctor for stroke and chronic kidney disease. Survey estimates understate the prevalence of both. The community count excludes ischaemic heart disease and heart failure because neither has a harmonised history variable. The weighted prevalence of measured hypertension among adults in 2023 is `r N$r23_ht$text`, and the main survey results report `r N$ski_ht$text` for adults aged 15 years and older [@ski2023]. The community count of multimorbidity covers the four conditions with a harmonised variable and is based on `r N$r23_mm_n$text` adults with results for all four in 2023, against `r N$r18_mm_n$text` in 2018.
+
+## What the checks of the data found {#sec-data-checks}
+
+**The second condition was rarely recorded before 2017, so the multimorbidity series starts in 2017.** The share of patients with two or more conditions in a year is `r N$pct_mm15$text` in 2015 and `r N$pct_mm16$text` in 2016, against `r N$pct_mm17$text` in 2017 (@fig-mm-year). The field check found the third diagnosis field (FKL17A) empty in hospital claims from 2015 and 2016 and filled in nearly all claims from 2017 onward. The paper interprets the series from 2017 and shows the first two years for completeness only.
+
+**Every result from the patient file was recalculated and matches the first calculation.** The checks compare recalculated and original values for the distribution of conditions, the entry point, the sequence, spending by number of conditions, the concentration of spending, the island of residence and the age pattern. All `r N$parity_n$text` groups of values agree within the rounding of the first calculation. The patient file cannot reproduce results based on the full claims (annual series, admissions, readmission, spending by year and by condition, INA-CBG groups, population denominators). The report uses results from an earlier calculation of the same data and does not rerun the full-claims calculation.
+
+**Recalculation from the survey files gives the same community prevalence as the earlier calculation.** The count of multimorbidity and the provincial values also match the earlier calculation.

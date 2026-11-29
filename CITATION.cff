@@ -1,0 +1,41 @@
+cff-version: 1.2.0
+message: "If you use this paper, its code or its tables, please cite the working paper as below."
+type: software
+title: "Cardiometabolic Multimorbidity in Indonesia’s JKN, 2015-2024"
+version: "1"
+date-released: 2026-11-29
+url: "https://arcinstitute.or.id/working-papers/18/"
+repository-code: "https://github.com/arc-idn/wp-018-multimorbidity"
+license:
+  - CC-BY-4.0
+  - MIT
+authors:
+  - name: "ARC Research Center, Non-Communicable Diseases"
+abstract: "Diabetes, hypertension, ischaemic heart disease, heart failure, stroke and chronic kidney disease often occur in the same person. Cardiovascular disease caused 18.6 million deaths worldwide in 2019 (Roth et al., 2020). The national health insurance scheme, Jaminan Kesehatan Nasional (JKN), is the largest single-payer scheme in the world (Agustina et al., 2019). Little is known from JKN claims about how many patients carry several of the six conditions, the order in which the conditions appear, how many hospital admissions follow, or what the combinations cost. The analysis described the six conditions in hospital claims from 2015 to 2024. Seven questions covered patients served, co-occurring conditions, the sequence of conditions, admissions, spending, place and membership, and comparison with the community."
+keywords:
+  - "JKN Services"
+  - "multimorbidity"
+  - "cardiometabolic"
+  - "comorbidity"
+  - "care cascade"
+  - "hypertension control"
+  - "diabetes control"
+  - "birth cohort"
+  - "concentration index"
+preferred-citation:
+  type: report
+  title: "Cardiometabolic Multimorbidity in Indonesia’s JKN, 2015-2024"
+  authors:
+    - name: "ARC Research Center, Non-Communicable Diseases"
+  institution:
+    name: "ARC Institute"
+  collection-title: "ARC Working Papers"
+  number: "18"
+  volume: 1
+  issue: "2"
+  version: "1"
+  year: 2026
+  month: 11
+  date-published: 2026-11-29
+  url: "https://arcinstitute.or.id/working-papers/18/"
+  license: CC-BY-4.0

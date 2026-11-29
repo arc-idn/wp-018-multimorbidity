@@ -1,0 +1,49 @@
+{
+ "tree": [
+  [
+   "CITATION.cff",
+   "Seven questions covered patients",
+   "reviewed 29 Nov 2026: a proportion, category label, definition or method text, not a count of people"
+  ],
+  [
+   "README.md",
+   "Seven questions covered patients",
+   "reviewed 29 Nov 2026: a proportion, category label, definition or method text, not a count of people"
+  ],
+  [
+   "paper/Multimorbidity_JKN_Analysis.qmd",
+   "Seven questions covered patients",
+   "reviewed 29 Nov 2026: a proportion, category label, definition or method text, not a count of people"
+  ],
+  [
+   "paper/sections/p03_data.qmd",
+   "two household",
+   "reviewed 29 Nov 2026: a proportion, category label, definition or method text, not a count of people"
+  ],
+  [
+   "paper/sections/p03_data.qmd",
+   "two national household",
+   "reviewed 29 Nov 2026: a proportion, category label, definition or method text, not a count of people"
+  ]
+ ],
+ "render": [
+  [
+   "text",
+   "Seven questions covered patients",
+   "s in hospital claims from 2015 to 2024.",
+   "reviewed 29 Nov 2026: proportion, category, definition or edition number, not a count of people"
+  ],
+  [
+   "text",
+   "two household",
+   "g about one per cent of households, and",
+   "reviewed 29 Nov 2026: proportion, category, definition or edition number, not a count of people"
+  ],
+  [
+   "text",
+   "two national household",
+   "members. The community comparison uses",
+   "reviewed 29 Nov 2026: proportion, category, definition or edition number, not a count of people"
+  ]
+ ]
+}

@@ -1,0 +1,68 @@
+# Discussion {#sec-discussion}
+
+## Principal findings {#sec-disc-principal}
+
+**JKN serves a large and growing group of patients who carry several cardiometabolic conditions, and the patients with the most conditions account for a large share of admissions and spending.** Of the `r N$n_wt$text` patients in the weighted cohort, `r N$pct_mm$text` have two or more of the six conditions. The share stays between `r N$mm_min$text` and `r N$mm_max$text` from 2018 (@sec-rq1). Hypertension and diabetes are the most frequent conditions and entry points. The most frequent pairs are diabetes with hypertension, hypertension with stroke, and ischaemic heart disease with heart failure (@sec-rq2 and @sec-rq3). Admissions per patient rise from `r N$pphpt_1$text` with one condition to `r N$pphpt_4$text` with four or more. The highest 1% of patients account for `r N$par1$text` of spending, and mean spending per patient rises from IDR `r N$mc_1$text` million to IDR `r N$mc_4$text` million (@sec-rq4 and @sec-rq5).
+
+## The hypotheses read against the findings {#sec-disc-hypotheses}
+
+```{r}
+#| label: tbl-hypotheses-read
+#| tbl-cap: "Hypotheses read against the findings"
+# Table of the seven hypotheses with the finding and the reading. Reads the register of numbers (R/26_numbers.R).
+tab(data.frame(
+  Hypothesis = c("H1. Multimorbidity is common and rises with age", "H2. The conditions cluster along shared pathways", "H3. Conditions accumulate in sequence, opened by hypertension or diabetes",
+                 "H4. Patients with more conditions are admitted more often", "H5. Spending concentrates and rises with the number of conditions",
+                 "H6. Burden and use differ by age, segment and place", "H7. Claims reach a small part of the community"),
+  Finding = c(paste0(N$pct_mm$text, " carry two or more conditions; ", N$mm_age_u18$text, " under 18 years and ", N$mm_age_60$text, " at 60 years and older"),
+              paste0("The three most frequent pairs hold ", N$pair1$text, ", ", N$pair2$text, " and ", N$pair3$text, " of the patients"),
+              paste0("Hypertension and diabetes open the sequence for ", N$entry_htn_dm$text, "; the median time to the second condition is ", N$pt_min$text, " to ", N$pt_max$text, " months"),
+              paste0(N$pphpt_1$text, " admissions per patient with one condition, ", N$pphpt_4$text, " with four or more"),
+              paste0("The highest 1% carry ", N$par1$text, "; mean spending IDR ", N$mc_1$text, " million with one condition and IDR ", N$mc_4$text, " million with four or more"),
+              paste0("Served rate ", N$rate_lo$text, " to ", N$rate_hi$text, " per 100,000 members by province; ", N$seg_nw$text, " per 1,000 in the non-worker segment and ", N$seg_apbd$text, " in the regionally subsidised segment"),
+              paste0(N$ever_htn_m$text, " million hospital patients with hypertension against ", N$r23_ht_cases$text, " million adults with measured hypertension; the order is reversed for stroke and kidney disease")),
+  Reading = c("Consistent", "Consistent", "Consistent for the entry points; the order of the pair depends on the rule for ties", "Consistent", "Consistent",
+              "Consistent for the eastern provinces and the subsidised segments; the claims cannot separate need from access", "Consistent for hypertension and diabetes; not for stroke and kidney disease, where survey history underestimates"),
+  check.names = FALSE))
+```
+
+**The findings agree with the seven hypotheses, with two qualifications.** The rule for ties determines whether diabetes comes before hypertension. The comparison with the community holds for hypertension and diabetes but not for stroke and chronic kidney disease, because the survey measures a history of diagnosis for both conditions. Agreement with hypotheses written after the first tables checks consistency but does not test the hypotheses.
+
+## Comparison with other studies {#sec-disc-comparison}
+
+**The share of patients with two or more conditions is higher in hospital claims than in studies of the community, and the age gradient agrees with the studies.** The Scottish general practice study found multimorbidity in `r N$barnett_mm$text` of patients registered with the practices. The Indonesian Family Life Survey found `r N$griselda_mm$text` among adults aged 40 years and older [@barnett2012; @griselda2023]. The present study finds `r N$pct_mm$text` among hospital patients with one of six conditions. The populations and conditions counted differ, so the figures cannot be compared directly. The rise with age agrees with the earlier studies. A study of JKN claims for patients hospitalised with heart failure found multimorbidity in `r N$yolanda_mm$text` of patients, counting twelve conditions beyond heart failure. The present study counts five other conditions [@yolanda2026].
+
+**The concentration of spending is close to the concentration found elsewhere, and the order of the conditions fits trajectories drawn from registries.** The highest 1% of patients account for `r N$par1$text` of spending, compared with `r N$wam1$text` in the review of high-cost patients. The present study measures the share over ten years, while the review measures the share within a year [@wammes2018]. Registry studies find that a small number of key diagnoses lead to later diagnoses [@jensen2014]. Hypertension and diabetes start most sequences in the present study. In a study of cohorts, a history of two of diabetes, stroke and myocardial infarction was associated with `r N$erfc_years$text` years of lost life expectancy at age 60 years [@erfc2015]. The claims contain no death records, so the study cannot say whether the `r N$pct_mm$text` of patients with two or more conditions live shorter lives.
+
+## Interpretation {#sec-disc-interp}
+
+**The rise in the number of patients served reflects a rise in recording as well as in disease.** The number of patients served rose by `r N$jump17$text` from 2016 to 2017. Recorded heart failure rose by `r N$jump17_chf$text` when recording began in the third diagnosis field. By 2024, the number of patients served was `r N$fold_24_17$text` times the 2017 number. The claims cannot separate growth in membership, wider access to hospital care, improved coding and growth in disease.
+
+**The count of potentially preventable admissions is large because the definition is broad.** Potentially preventable admissions number `r N$pph_per100$text` per 100 patients served in 2024 and account for `r N$pph_cost_total_share$text` of spending over the ten years. Of the admissions with the twenty most frequent principal diagnoses, `r N$dx_noncm$text` have a principal diagnosis outside the six conditions. The count is an upper bound on admissions that primary care could prevent. A narrower definition using the principal diagnosis and a list of conditions primary care can manage would give a smaller count. Hospital admissions for ambulatory care sensitive conditions are used as an indicator of primary care quality [@rosano2013]. The study's count shows where hospital use is concentrated but does not measure avoidable use.
+
+**Spending on chronic kidney disease exceeds what the condition's share of patients would suggest.** Chronic kidney disease accounts for `r N$ever_ckd_share$text` of patients ever recorded and IDR `r N$cc_ckd$text` trillion in spending, the second largest amount among the six conditions. The dialysis procedure payment group is the largest single group, at IDR `r N$cbg_dial$text` trillion (@sec-rq5).
+
+## Limitations {#sec-disc-limits}
+
+**The claims show the patients served in hospital, and the patients served are a lower bound on the burden of the six conditions.** A person treated only in primary care or never diagnosed leaves no hospital claim. The survey comparison shows how far the claims fall below the community for hypertension and diabetes (@sec-rq7). Four further limits apply.
+
+1. The second condition of a patient was rarely recorded before 2017, so the multimorbidity series starts in 2017 (@sec-data-checks).
+2. The sequence follows the date of the first claim and not the date of onset, and `r N$tie_mm$text` of the patients with two or more conditions have two conditions on the same first date, so the order within the pair depends on the rule for ties (@sec-rq3).
+3. Potentially preventable admissions are defined by codes, and no clinical review judged whether an admission was avoidable. The definition counts every inpatient claim with a code for one of five conditions in any diagnosis field.
+4. The paper reports point estimates without confidence intervals and uses earlier calculations from the same full claims data without recomputing the results (@sec-data-checks).
+
+The exhibit notes describe further limits of the weights, the denominators of the served rates and the community comparison.
+
+## Implications for JKN and for programme monitoring {#sec-disc-implications}
+
+**Programmes for hypertension and diabetes would reach more of the patients with several conditions if the programmes followed the patient and not the disease.** Close to half of hospital patients have two or more conditions. A patient whose first condition is diabetes goes on to carry two or more conditions in `r N$prog_dm$text` of the cases. The JKN chronic disease management programme, PROLANIS, targets diabetes and hypertension. Evidence on the clinical effect of PROLANIS is scarce. A study of `r N$alkaff_n$text` participants with diabetes in one sub-district found no improvement in metabolic control [@alkaff2021]. The indicators below could be used to test a programme that tracks several conditions in one patient.
+
+**Five indicators drawn from the claims would show whether care for patients with several conditions improves.**
+
+1. The share of hospital patients with two or more conditions, by year from 2017 and by province.
+2. Admissions with a cardiometabolic code per 100 patients served, with a narrow definition based on the principal diagnosis.
+3. Mean spending per patient by number of conditions.
+4. The share of spending attributable to the highest 1% of patients.
+5. The served rate per 100,000 members by province and membership segment.
+
+The indicators describe hospital care. Describing a patient's full course of care would require diagnoses from primary care.

@@ -1,0 +1,53 @@
+## A.6 Code map {#sec-appendix-codemap .unnumbered}
+
+`r run_info()`
+
+```{r}
+#| label: tbl-code-map
+#| tbl-cap: "Code map of the analysis folder"
+# Every script of the paper, what it does, what it reads and what it writes.
+tab(data.frame(
+  File = c("Multimorbidity_JKN_Analysis.qmd, sections/p01 to p11", "R/sql_engine/engine_multimorbidity.R", "R/00_extract_riskesdas.R", "R/20_setup.R", "R/21_load.R", "R/22_house.R", "R/24_prep.R",
+           "R/25_text_helpers.R", "R/26_numbers.R", "R/27_framework.R", "R/28_workbook.R", "R/29_revisions.R", "R/30_exhibit_map.R", "R/arc_style.R, R/arc_map.R, R/arc_report_quarto.css, R/_arc/arc-report.scss, R/mobile_toc.html, R/apa.csl",
+           "_quarto.yml, R/inline_css.R", "references.bib", "multimorbidity_aggregates.rds, multimorbidity_riskesdas.rds", "geo/", "data/exhibit_map_old.csv"),
+  `What it does` = c(
+    "The paper: runs the steps below in order, draws its exhibits and writes its text",
+    "Builds the aggregates of the claims analysis inside the database of the BPJS Kesehatan sample (frozen: not part of the render, and not re-run for this edition)",
+    "Builds the community prevalence and multimorbidity from the harmonised files of Riskesdas 2018 and SKI 2023 (not part of the render; re-run for this edition with the same result)",
+    "Checks the packages, sets the options and the ARC style",
+    "Loads the two bundles, the companion-table writer, chart colours, number formats and the English display labels",
+    "Charts without a title of their own: the caption carries title, unit, limit and source",
+    "Checks the bundle against the patient file, computes the sensitivity of the entry point to the rule for ties and the share of admissions with a principal diagnosis outside the six conditions",
+    "Number register, table helper, run information",
+    "Registers every number quoted in the text, with the external figures and their sources",
+    "The conceptual diagram",
+    "Companion workbook of the numbers behind the exhibits",
+    "Rows of the revision history",
+    "Where each exhibit of the earlier edition is now",
+    "Page style, contents panel, phone layout, maps and reference style",
+    "Quarto project: options of the page, and the step that inlines the theme stylesheets after rendering",
+    "The sources cited in the text",
+    "The stored bundles: aggregates and patient file of the claims analysis, community prevalence",
+    "Boundaries of the provinces for the map",
+    "The earlier exhibits and their labels"),
+  Reads = c("The files below", "The database (authorised access on the analysis server only)", "The Dataverse, through one variable (read only)", "Nothing", "The two stored bundles", "Nothing", "Objects of R/21_load.R",
+            "Nothing", "Objects of R/21_load.R and R/24_prep.R", "Nothing", "outputs/tables/*.csv", "The register of numbers", "The sources of the paper, data/exhibit_map_old.csv",
+            "Nothing", "The rendered html", "Nothing", "Nothing", "Nothing", "Nothing"),
+  Writes = c("Multimorbidity_JKN_Analysis.html", "multimorbidity_aggregates.rds", "multimorbidity_riskesdas.rds", "Nothing", "outputs/tables/*.csv (through wcsv)", "Nothing", "outputs/tables/parity.csv, sens_entry_*.csv",
+             "outputs/\\_numbers.csv", "Nothing", "outputs/tables/framework\\_fig1.csv", "outputs/tables\\_multimorbidity\\_jkn.xlsx", "Nothing", "outputs/exhibit\\_map.csv", "Nothing",
+             "The inlined html", "Nothing", "Nothing", "Nothing", "Nothing"),
+  check.names = FALSE))
+```
+
+*Note.* All paths are relative to the analysis folder. The render needs no database and no password, because the paper reads the stored bundles. A full render takes about two minutes. *Source:* this study.
+
+```{r}
+#| label: code-listing
+#| results: asis
+#| echo: false
+# Code of the analysis, printed folded: every script of the flow, in the order it runs (reads the files in R/).
+cat("\n**The scripts that make the numbers follow, folded, in the order in which they run.**\n\n")
+for (f in c("R/sql_engine/engine_multimorbidity.R", "R/00_extract_riskesdas.R", "R/21_load.R", "R/24_prep.R", "R/26_numbers.R", "R/30_exhibit_map.R")) {
+  cat("<details><summary>", f, "</summary>\n\n```r\n", paste(readLines(f), collapse = "\n"), "\n```\n\n</details>\n\n", sep = "")
+}
+```

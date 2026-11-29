@@ -1,0 +1,347 @@
+# Appendix {.unnumbered}
+
+## A.1 Detailed tables {#sec-appendix-tables .unnumbered}
+
+**The tables give the values behind the Results figures, ordered by research question.**
+
+### Tables for RQ1
+
+```{r}
+#| label: tbl-cond-year
+#| tbl-cap: "Served patients by condition and year. Unit: weighted unique patients"
+# Served patients by condition and year (old Table 2); reads A$cond_prev_year.
+t <- A$cond_prev_year |> select(cond, yr, wt_pts) |> tidyr::pivot_wider(names_from = yr, values_from = wt_pts) |> arrange(match(relab(cond), names(COND_COLS)))
+t$cond <- relab(t$cond); t[, -1] <- lapply(t[, -1], fmt); names(t)[1] <- "Condition"
+gt::gt(t) |> gt::tab_source_note(SRC) |> gfmt()
+```
+
+```{r}
+#| label: tbl-cond-ever
+#| tbl-cap: "Whole-period burden by condition. Unit: unique patients"
+# Whole-period burden by condition (old Table 3); reads A$cond_ever.
+t <- A$cond_ever |> transmute(Condition = relab(cond), `Patients (sample)` = fmt(raw_pts), `Patients (weighted)` = fmt(wt_pts))
+gt::gt(t) |> gt::tab_source_note(SRC) |> gfmt()
+```
+
+```{r}
+#| label: tbl-mm-dist
+#| tbl-cap: "Distribution of the number of conditions per patient. Unit: unique patients"
+# Number of conditions per patient (old Table 4); reads A$mm_dist.
+t <- A$mm_dist |> transmute(`Number of conditions` = relab(mm_cat), `Patients (sample)` = fmt(raw_pts), `Patients (weighted)` = fmt(wt_pts), Percent = paste0(pct1(pct), "%"))
+gt::gt(t) |> gt::tab_source_note(SRC) |> gfmt()
+```
+
+```{r}
+#| label: tbl-mm-year
+#| tbl-cap: "Multimorbidity by year. Unit: unique patients per year"
+# Multimorbidity by year (old Table 5); reads A$mm_year.
+t <- A$mm_year |> transmute(Year = yr, `Patients (weighted)` = fmt(wt_pts), `With two or more conditions (weighted)` = fmt(wt_mm), `Percent with two or more conditions` = paste0(pct1(pct_mm), "%"))
+gt::gt(t) |> gt::tab_source_note(paste0(SRC, " The values of 2015 and 2016 are artefactually low because the second condition was rarely recorded in those years.")) |> gfmt()
+```
+
+```{r}
+#| label: tbl-2024
+#| tbl-cap: "Served patients by condition in 2024. Unit: unique patients"
+# Served patients by condition in 2024 (old Table 31); reads A$y2024$cond.
+t <- A$y2024$cond |> transmute(Condition = relab(cond), `Patients 2024 (weighted)` = fmt(wt_pts))
+gt::gt(t) |> gt::tab_source_note(SRC) |> gfmt()
+```
+
+### Tables for RQ2
+
+```{r}
+#| label: tbl-cooccur
+#| tbl-cap: "Co-occurrence of pairs of conditions. Unit: unique patients"
+# Pairs of conditions (old Table 6); reads A$cooccur.
+t <- A$cooccur |> transmute(`Condition A` = relab(cond_a), `Condition B` = relab(cond_b), `Patients (sample)` = fmt(raw_pts), `Patients (weighted)` = fmt(wt_pts), `Percent of patients` = paste0(pct1(pct_of_cm), "%"))
+gt::gt(t) |> gt::tab_source_note(SRC) |> gfmt()
+```
+
+```{r}
+#| label: tbl-cooccur-matrix
+#| tbl-cap: "Co-occurrence matrix, per cent of the patients with the condition in the row. Unit: unique patients"
+# Co-occurrence matrix (old Table 7); reads A$cooccur_matrix. Each row holds the patients with the condition of the row.
+t <- A$cooccur_matrix |> select(cond_a, cond_b, pct) |> mutate(cond_a = short_cond(cond_a), cond_b = short_cond(cond_b)) |> tidyr::pivot_wider(names_from = cond_b, values_from = pct)
+t[, -1] <- lapply(t[, -1], function(c) ifelse(is.na(c), "-", paste0(pct1(c), "%"))); names(t)[1] <- "Has the condition"
+gt::gt(t) |> gt::tab_source_note(SRC) |> gfmt()
+```
+
+```{r}
+#| label: tbl-combo
+#| tbl-cap: "Most frequent combinations of conditions. Unit: unique patients"
+# Combinations of conditions (old Table 8); reads A$combo_top.
+t <- A$combo_top |> mutate(Combination = relabc(combo)) |> transmute(Combination, `Patients (sample)` = fmt(raw_pts), `Patients (weighted)` = fmt(wt_pts), Percent = paste0(pct1(pct), "%"))
+gt::gt(t) |> gt::tab_source_note(SRC) |> gfmt()
+```
+
+### Tables for RQ3
+
+```{r}
+#| label: tbl-entry
+#| tbl-cap: "Entry point. Unit: unique patients"
+# Entry-point distribution (old Table 9); reads A$entry_dist.
+t <- A$entry_dist |> transmute(`Entry point` = relab(entry_lab), `Patients (sample)` = fmt(raw_pts), `Patients (weighted)` = fmt(wt_pts), Percent = paste0(pct1(pct), "%"))
+gt::gt(t) |> gt::tab_source_note(SRC) |> gfmt()
+```
+
+```{r}
+#| label: tbl-progtime
+#| tbl-cap: "Time from the entry point to the second condition. Unit: patients who progress (sample), months"
+# Time to the second condition (old Table 10); reads A$progression_time.
+t <- A$progression_time |> transmute(`Entry point` = relab(entry_lab), `Patients who progress (sample)` = fmt(n), `Median months` = median_months, `Mean months` = mean_months)
+gt::gt(t) |> gt::tab_source_note(SRC) |> gfmt()
+```
+
+```{r}
+#| label: tbl-transition
+#| tbl-cap: "Transitions from the first to the second condition. Unit: unique patients"
+# Transitions (old Table 11); reads A$transition.
+t <- A$transition |> transmute(From = relab(from_lab), To = relab(to_lab), `Patients (sample)` = fmt(raw_pts), `Patients (weighted)` = fmt(wt_pts), `Percent of transitions` = paste0(pct1(pct), "%"))
+gt::gt(t) |> gt::tab_source_note(SRC) |> gfmt()
+```
+
+### Tables for RQ4
+
+```{r}
+#| label: tbl-pph-year
+#| tbl-cap: "Potentially preventable admissions by year. Unit: inpatient episodes"
+# Admissions by year (old Table 12); reads A$pph_year.
+t <- A$pph_year |> transmute(Year = yr, `Admissions (sample)` = fmt(raw_pph), `Admissions (weighted)` = fmt(wt_pph), `Patients admitted (sample)` = fmt(raw_pph_pts), `Spending (IDR billion)` = pct1(pph_cost_bil))
+gt::gt(t) |> gt::tab_source_note(SRC) |> gfmt()
+```
+
+```{r}
+#| label: tbl-pph-mm
+#| tbl-cap: "Potentially preventable admissions by number of conditions. Unit: unique patients"
+# Admissions by number of conditions (old Table 13); reads A$pph_by_mm.
+t <- A$pph_by_mm |> transmute(`Number of conditions` = relab(mm_cat), `Patients (weighted)` = fmt(wt_pts), `Ever admitted` = paste0(pct1(pct_any_pph), "%"),
+  `Admissions per patient` = pph_per_pt, `Inpatient stays per patient` = mean_inp)
+gt::gt(t) |> gt::tab_source_note(SRC) |> gfmt()
+```
+
+```{r}
+#| label: tbl-readmit
+#| tbl-cap: "Readmission after a potentially preventable admission. Unit: inpatient episodes"
+# Readmission (old Table 15); reads A$readmit.
+rd <- A$readmit
+t <- data.frame(Indicator = c("Admissions analysed (sample)", "Readmission within 30 days", "Readmission within 90 days"),
+                Value = c(fmt(rd$n_disc), paste0(pct1(rd$readmit30_pct), "%"), paste0(pct1(rd$readmit90_pct), "%")))
+gt::gt(t) |> gt::tab_source_note(SRC) |> gfmt()
+```
+
+```{r}
+#| label: tbl-pph-dx
+#| tbl-cap: "Principal diagnoses of potentially preventable admissions. Unit: inpatient episodes"
+# Principal diagnoses of admissions (old Table 16); reads A$pph_dx.
+t <- A$pph_dx |> transmute(`ICD-10 code` = icd, Diagnosis = name, `Admissions (weighted)` = fmt(wt), `Percent of admissions` = paste0(pct1(pct), "%"), `Spending (IDR billion)` = pct1(cost_bil))
+gt::gt(t) |> gt::tab_source_note(paste0(SRC, " The share is taken over the twenty most frequent principal diagnoses.")) |> gfmt()
+```
+
+### Tables for RQ5
+
+```{r}
+#| label: tbl-cost-year
+#| tbl-cap: "Spending by year: in the sample and as a national projection. Unit: claims and IDR billion"
+# Spending by year (old Table 17); reads A$cost_year_std.
+t <- A$cost_year_std |> transmute(Year = yr, `Claims with an amount (sample)` = fmt(n_claims_raw), `In-sample spending (IDR billion)` = fmt(cost_bil_insample),
+  `National projection (IDR billion)` = fmt(cost_bil_proj), `Mean amount per claim (IDR)` = fmt(mean_cost))
+gt::gt(t) |> gt::tab_source_note(paste0(SRC, " The mean amount per claim is the mean in the sample and is not weighted.")) |> gfmt()
+```
+
+```{r}
+#| label: tbl-cost-cond
+#| tbl-cap: "Spending by condition. Unit: claims and IDR billion"
+# Spending by condition (old Table 18); reads A$cost_cond.
+t <- A$cost_cond |> transmute(Condition = relab(cond), `Claims (sample)` = fmt(n_claims), `Spending (IDR billion)` = fmt(total_bil))
+gt::gt(t) |> gt::tab_source_note(paste0(SRC, " A claim with several conditions counts for each condition.")) |> gfmt()
+```
+
+```{r}
+#| label: tbl-cost-mm
+#| tbl-cap: "Spending by number of conditions. Unit: unique patients and IDR"
+# Spending by number of conditions (old Table 19); reads A$cost_mm.
+t <- A$cost_mm |> transmute(`Number of conditions` = relab(mm_cat), `Patients (weighted)` = fmt(wt_pts), `Total spending (IDR billion)` = fmt(total_bil), `Mean per patient (IDR million)` = pct1(mean_cost_mil))
+gt::gt(t) |> gt::tab_source_note(SRC) |> gfmt()
+```
+
+```{r}
+#| label: tbl-pareto
+#| tbl-cap: "Concentration of spending. Unit: unique patients and per cent of spending"
+# Concentration of spending (old Table 20); reads A$pareto.
+t <- A$pareto |> transmute(`Patient group` = paste0("Top ", top_pct, "%"), `Share of spending` = paste0(pct1(spend_share), "%"))
+gt::gt(t) |> gt::tab_source_note(SRC) |> gfmt()
+```
+
+```{r}
+#| label: tbl-cbg
+#| tbl-cap: "Payment groups (INA-CBG) with the largest spending. Unit: claims and IDR billion"
+# INA-CBG groups with the largest spending (old Table 21); reads A$cbg_top.
+t <- A$cbg_top |> transmute(`INA-CBG group` = cbg, `Claims (sample)` = fmt(n_claims), `Spending (IDR billion)` = pct1(total_bil_idr), `Mean per claim (IDR)` = fmt(mean_cost))
+gt::gt(t) |> gt::tab_source_note(paste0(SRC, " The names of the groups are those of the payment schedule.")) |> gfmt()
+```
+
+### Tables for RQ6
+
+```{r}
+#| label: tbl-island
+#| tbl-cap: "Patients by island group. Unit: unique patients"
+# Patients by island group (old Table 22); reads A$geo_island.
+t <- A$geo_island |> transmute(Island = island, `Patients (sample)` = fmt(raw_pts), `Patients (weighted)` = fmt(wt_pts), Percent = paste0(pct1(pct), "%"))
+gt::gt(t) |> gt::tab_source_note(SRC) |> gfmt()
+```
+
+```{r}
+#| label: tbl-geo-mm
+#| tbl-cap: "Multimorbidity and admissions by province. Unit: unique patients"
+# Multimorbidity by province (old Table 23); reads A$geo_mm.
+t <- A$geo_mm |> transmute(Province = prov_name, Island = island, `Patients (weighted)` = fmt(wt_pts), `With two or more conditions` = paste0(pct1(pct_mm), "%"), `Ever admitted per 1,000 patients` = pct1(pph_per1k))
+gt::gt(t) |> gt::tab_source_note(SRC) |> gfmt()
+```
+
+```{r}
+#| label: tbl-served-rate
+#| tbl-cap: "Served rate per 100,000 members by province. Unit: patients per 100,000 members"
+# Served rate by province (old Table 24); reads A$served_rate_prov. The last row holds patients whose province is not recorded, divided by the members whose province is not recorded.
+t <- A$served_rate_prov |> transmute(Province = relab(prov_name), Island = relab(island), `Cardiometabolic per 100,000` = fmt(cm_rate_per100k), `With two or more conditions per 100,000` = fmt(mm_rate_per100k))
+gt::gt(t) |> gt::tab_source_note(paste0(SRC, " The row Unknown holds the patients and the members without a recorded province.")) |> gfmt()
+```
+
+```{r}
+#| label: tbl-equity-seg
+#| tbl-cap: "Multimorbidity and admissions by membership segment. Unit: unique patients"
+# Equity by membership segment (old Table 25); reads A$equity_segment_detail.
+wcsv(A$equity_segment_detail, "equity_segment_detail")
+t <- A$equity_segment_detail |> transmute(Segment = relab(seg_lab), `Patients (weighted)` = fmt(wt_pts), `With two or more conditions` = paste0(pct1(pct_mm), "%"), `Ever admitted` = paste0(pct1(pct_pph), "%"))
+gt::gt(t) |> gt::tab_source_note(SRC) |> gfmt()
+```
+
+```{r}
+#| label: tbl-equity-age
+#| tbl-cap: "Multimorbidity by age group. Unit: unique patients"
+# Multimorbidity by age group (old Table 26); reads A$equity_age.
+t <- A$equity_age |> transmute(`Age group` = age_kat, `Patients (weighted)` = fmt(wt_pts), `Mean conditions` = mean_ncond, `With two or more conditions` = paste0(pct1(pct_mm), "%"), `Ever admitted` = paste0(pct1(pct_pph), "%"))
+gt::gt(t) |> gt::tab_source_note(SRC) |> gfmt()
+```
+
+```{r}
+#| label: tbl-equity-sex
+#| tbl-cap: "Multimorbidity by sex. Unit: unique patients"
+# Multimorbidity by sex (old Table 27); reads A$equity_sex.
+wcsv(A$equity_sex, "equity_sex")
+t <- A$equity_sex |> transmute(Sex = relab(sex_lab), `Patients (weighted)` = fmt(wt_pts), `Mean conditions` = mean_ncond, `With two or more conditions` = paste0(pct1(pct_mm), "%"), `Ever admitted` = paste0(pct1(pct_pph), "%"))
+gt::gt(t) |> gt::tab_source_note(SRC) |> gfmt()
+```
+
+### Tables for RQ7
+
+```{r}
+#| label: tbl-risk-cond
+#| tbl-cap: "Community prevalence by condition. Unit: adults aged 15 years and older"
+# Community prevalence by condition (old Table 29); reads RK.
+r18 <- RK$r2018$percond; r23 <- RK$r2023$percond
+clab <- c(htn = "Hypertension (measured)", dm = "Diabetes", stroke = "Stroke (history)", ckd = "Kidney disease (history)")
+t <- bind_rows(data.frame(Condition = clab[r18$cond], Year = "2018 (Riskesdas)", `Prevalence (%)` = pct1(r18$prev), `Cases (projection)` = fmt(r18$cases), check.names = FALSE),
+               data.frame(Condition = clab[r23$cond], Year = "2023 (SKI)", `Prevalence (%)` = pct1(r23$prev), `Cases (projection)` = fmt(r23$cases), check.names = FALSE))
+gt::gt(t) |> gt::tab_source_note(paste0(SRC_RK, " The projected cases of diabetes in 2023 rest on the weights of the laboratory subsample and are not a national projection (Appendix A.2).")) |> gfmt()
+```
+
+## A.2 Data checks and choices of the analysis {.unnumbered #sec-app-checks}
+
+**Three data limits remain, and the entry point depends on the rule for ties.** The first three tables show how the rule for ties changes the entry point, admissions per patient and the share of patients with a tie. The last table describes and quantifies each limit.
+
+```{r}
+#| label: tbl-sens-entry-dist
+#| tbl-cap: "Sensitivity of the entry point to the rule for ties. Unit: unique patients (per cent, weighted)"
+# Entry point under three rules for ties on the first date (R/24_prep.R); reads SENS_DIST; writes outputs/tables/sens_entry_distribution.csv (R/24_prep.R).
+t <- SENS_DIST |> mutate(pct = pct1(pct)) |> tidyr::pivot_wider(names_from = rule, values_from = pct)
+names(t)[1] <- "Entry point"; t[is.na(t)] <- "-"
+t <- t[order(match(t$`Entry point`, c(unname(COND_LAB_EN), "several on the first date"))), ]
+tab(t)
+```
+
+*Note.* Under the rule for ties, the order is diabetes, hypertension, ischaemic heart disease, heart failure, stroke, then chronic kidney disease. The third column shows patients with two or more conditions on the first date as a separate group. *Source:* patient file of the BPJS Kesehatan Sample Data, regular sample; this study.
+
+```{r}
+#| label: tbl-sens-entry-pph
+#| tbl-cap: "Admissions per patient by entry point, all patients and patients with one first condition. Unit: admissions per unique patient"
+# Admissions per patient by entry point, restricted to patients without a tie (R/24_prep.R); reads SENS_PPH.
+t <- SENS_PPH |> transmute(`Entry point` = entry, `Patients with one first condition (sample)` = fmt(pts_unique), `Admissions per patient, one first condition` = pph_per_pt_unique, `Admissions per patient, all patients` = pph_per_pt_all)
+rownames(t) <- NULL   # plain row labels: the entry point is named in the first column
+tab(t)
+```
+
+*Note.* *Source:* patient file of the BPJS Kesehatan Sample Data, regular sample; this study.
+
+```{r}
+#| label: tbl-sens-entry-ties
+#| tbl-cap: "Patients with two or more conditions first recorded on the same date. Unit: unique patients (per cent, weighted)"
+# Share of patients with a tie on the first date (R/24_prep.R); reads SENS_TIE.
+t <- SENS_TIE |> transmute(Group = group, `Two or more conditions on the first date` = paste0(pct1(share_tied), "%"))
+tab(t)
+```
+
+*Note.* *Source:* patient file of the BPJS Kesehatan Sample Data, regular sample; this study.
+
+```{r}
+#| label: tbl-stored-limits
+#| tbl-cap: "Limits of three values in the analysis that remain unchanged, with the size of each limit"
+# Limits of three values: object, limit, size. Reads the register of numbers (R/26_numbers.R).
+tab(data.frame(
+  `Value` = c("Spending on inpatient claims that are not potentially preventable",
+                     "Principal diagnoses of the admissions (@fig-pph-dx)",
+                     "Projected cases of diabetes in the community, 2023 (@tbl-risk-cond)"),
+  Limit = c(paste0("The three parts of spending (potentially preventable, other inpatient, outpatient) add to IDR ", N$split_sum$text, " trillion against a total of IDR ", N$cost_total$text, " trillion; probably because inpatient claims with an undetermined flag drop out of the middle part"),
+            "The diagnosis is read from the primary diagnosis field only, which is empty in part of the claims of 2015 and 2016, so the admissions of those years are missing from the table",
+            "The cases rest on the weights of the laboratory subsample and give a number far below the national count; the prevalence is unaffected"),
+  Size = c(paste0("IDR ", N$split_gap$text, " trillion (", N$split_gap_pct$text, " of the total)"),
+           paste0("Up to ", N$dx_gap$text, " of the admissions of the ten years fall in 2015 and 2016"),
+           paste0(N$dm_cases$text, " million as calculated from the weights of the laboratory subsample against about ", N$dm_cases_corr$text, " million if the prevalence is applied to the adult population")),
+  check.names = FALSE))
+```
+
+## A.3 Corrections of the text {#sec-appendix-corrections .unnumbered}
+
+**The earlier edition made six statements that this edition corrects.** The table lists each earlier statement and the statement of this edition. The numbers of the exhibits are unchanged. The three limits of the values are listed in Appendix A.2.
+
+```{r}
+#| label: tbl-corrections
+#| tbl-cap: "Statements of the earlier edition and the statements of this edition"
+# Table of corrections of the text, earlier statement to new statement. Reads nothing from the data.
+tab(data.frame(
+  `Earlier statement` = c(
+    "Preventable admissions follow the framework of the ambulatory care sensitive conditions of the AHRQ and the OECD, with diabetes complications, hypertension crisis, heart failure, angina and stroke",
+    "Cohort construction flow lists the members with a cardiometabolic primary-care contact as a stage after the cohort",
+    "Co-occurrence matrix: \"Read by row\" under the figure",
+    "Community prevalence far exceeds the served population, \"especially outside Java\"",
+    "A rise of the number of patients served over 2015-2024 is shown as a trend",
+    "The preventable admissions are the admissions \"which signal a failure of upstream control\""),
+  `This edition` = c(
+    "An admission is potentially preventable when the inpatient claim carries a code of diabetes, hypertension, ischaemic heart disease, heart failure or stroke in any diagnosis field. The definition is broader than the lists of ambulatory care sensitive conditions, which rest on the principal diagnosis, and chronic kidney disease alone does not count",
+    "The count of primary-care contacts is listed as separate from the cohort, because the count is larger than the cohort and the cohort is defined by hospital claims",
+    "Each column holds the patients with the condition on the horizontal axis, and each tile shows the per cent of those patients who also have the condition on the vertical axis (the table of the matrix is read by row)",
+    "The served rate is lowest in the eastern provinces, which agrees with lower access, lower need or lower recording, and the claims cannot separate the three",
+    "The trend is read from 2017, because the second and third diagnoses were rarely recorded in 2015 and 2016",
+    "The admissions are counted by code, and the paper does not judge whether an admission signals a failure of primary care"),
+  check.names = FALSE))
+```
+
+## A.4 Inputs of the paper and the checks of the inputs {#sec-appendix-checks .unnumbered}
+
+```{r}
+#| label: tbl-parity
+#| tbl-cap: "Check of the stored bundle: objects recomputed from the patient file and compared with the stored values"
+# Check of the bundle (R/24_prep.R): each group of values built in R from the patient file is recomputed and compared with the stored values. Reads PARITY.
+tab(data.frame(Object = PARITY$object, `Values compared` = PARITY$values, `Largest difference` = signif(PARITY$max_difference, 3), Tolerance = PARITY$tolerance, Agree = ifelse(PARITY$same, "yes", "no"), check.names = FALSE))
+```
+
+*Note.* The tolerance is the rounding of the stored value. *Source:* this study.
+
+## A.5 Where the exhibits of the earlier edition went {#sec-appendix-exhibits .unnumbered}
+
+```{r}
+#| label: tbl-exhibit-map
+#| tbl-cap: "Exhibits of the earlier edition and their place in this edition"
+# Exhibit map: the earlier exhibit and the number it has in this edition, from the order of the labels in the sources (R/30_exhibit_map.R); writes outputs/exhibit_map.csv.
+source(file.path("R", "30_exhibit_map.R"))
+tab(EXHIBIT_MAP)
+```

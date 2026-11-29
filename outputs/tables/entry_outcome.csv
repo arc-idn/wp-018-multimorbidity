@@ -1,0 +1,7 @@
+"entry_lab","n_pts","wt_pts","pct_progress_mm","mean_ncond","pct_any_pph","pph_per_pt","mean_cost_mil"
+"Stroke (I60-69)",22150,2119936,33.3,1.5,71.3,0.99,9.5
+"Diabetes Mellitus (E10-14)",56585,5080776,56.9,1.98,69.6,1.46,14.3
+"Ischaemic Heart Disease (I20/I21/I25)",26744,2398327,55.9,1.89,60.3,1.08,12.8
+"Heart Failure (I50)",15922,1423262,48.4,1.76,58.6,1.03,9.2
+"Hypertension (I10/I12/I15)",74803,6336710,43,1.67,53.7,0.87,8.7
+"Chronic Kidney Disease (N18)",7151,630603,36.6,1.62,22.5,0.56,43

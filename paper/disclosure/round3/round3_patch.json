@@ -1,0 +1,49 @@
+{
+"paper": 18,
+"figures": 32,
+"figure_edits": {},
+"text_edits": [
+[
+"orbidity by year. Unit: unique patients per year",
+"\n</figcaption>\n<div aria-describedby=\"tbl-mm-yea",
+". Counts under 10 are shown as <10 and values derived from them as n<10; a further cell is withheld where it would reveal one.",
+128
+],
+[
+"eaders=\"With two or more conditions (weighted)\">",
+"</td>\n<td class=\"gt_row gt_right\" headers=\"Perce",
+"n&lt;10",
+128
+],
+[
+"eaders=\"With two or more conditions (weighted)\">",
+"</td>\n<td class=\"gt_row gt_right gt_striped\" hea",
+"n&lt;10",
+128
+],
+[
+"ons by membership segment. Unit: unique patients",
+"\n</figcaption>\n<div aria-describedby=\"tbl-equity",
+". The three sampled patients without a recorded segment are counted with the non-worker segment.",
+128
+],
+[
+"t_row gt_left\" headers=\"Segment\">Non-worker (BP)",
+"</td>\n<td class=\"gt_row gt_right\" headers=\"Patie",
+" or missing",
+128
+],
+[
+"\"gt_row gt_right\" headers=\"Patients (weighted)\">",
+"</td>\n<td class=\"gt_row gt_right\" headers=\"With ",
+"1,946,664",
+128
+],
+[
+"ow gt_right\" headers=\"Ever admitted\">68.1%</td>\n",
+"</tr>\n</tbody><tfoot>\n<tr class=\"gt_sourcenotes ",
+"",
+1024
+]
+]
+}

@@ -1,0 +1,7 @@
+"Entry point","Patients (sample)","Patients (weighted)","Progress to two or more conditions","Mean conditions","Ever admitted","Admissions per patient","Spending per patient (IDR million)"
+"Stroke (I60-69)","22,150","2,119,936","33.3%",1.5,"71.3%",0.99,9.5
+"Diabetes Mellitus (E10-14)","56,585","5,080,776","56.9%",1.98,"69.6%",1.46,14.3
+"Ischaemic Heart Disease (I20/I21/I25)","26,744","2,398,327","55.9%",1.89,"60.3%",1.08,12.8
+"Heart Failure (I50)","15,922","1,423,262","48.4%",1.76,"58.6%",1.03,9.2
+"Hypertension (I10/I12/I15)","74,803","6,336,710","43.0%",1.67,"53.7%",0.87,8.7
+"Chronic Kidney Disease (N18)","7,151","630,603","36.6%",1.62,"22.5%",0.56,43

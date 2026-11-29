@@ -1,0 +1,15 @@
+# Answers to the research questions {#sec-answers}
+
+**RQ1. JKN served `r N$tot2024$text` patients in 2024, `r N$fold_24_17$text` times the number in 2017. Among patients ever recorded, `r N$pct_mm$text` carry two or more conditions.** The annual share of patients with two or more conditions stays between `r N$mm_min$text` and `r N$mm_max$text` from 2018, whereas the 2015 and 2016 figures reflect recording artefacts.
+
+**RQ2. Diabetes with hypertension is the most frequent pair, followed by hypertension with stroke and ischaemic heart disease with heart failure.** The most frequent single conditions are hypertension, diabetes and stroke.
+
+**RQ3. Hypertension opens the sequence for `r N$entry_htn$text` of the patients and diabetes for `r N$entry_dm$text`.** A second condition follows within a median of `r N$pt_min$text` to `r N$pt_max$text` months, and the order of the first pair depends on the rule for ties.
+
+**RQ4. Admissions with a cardiometabolic code reached `r N$pph24$text` in 2024. The admissions per patient rise from `r N$pphpt_1$text` with one condition to `r N$pphpt_4$text` with four or more.** Diabetes as the entry point carries the most admissions per patient, and `r N$readmit30$text` of the admissions are followed by another within 30 days.
+
+**RQ5. The hospital claims cost IDR `r N$cost24$text` trillion in 2024, and the highest 1% of patients carry `r N$par1$text` of the spending.** Mean spending per patient rises from IDR `r N$mc_1$text` million with one condition to IDR `r N$mc_4$text` million with four or more. Dialysis accounts for `r N$cbg_dial_share$text` of spending over the ten years.
+
+**RQ6. Java holds `r N$java_share$text` of the patients, and the served rate per 100,000 members runs from `r N$rate_lo$text` to `r N$rate_hi$text` by province. The rate per 1,000 members is `r N$seg_nw$text` in the non-worker segment against `r N$seg_apbd$text` in the regionally subsidised segment.** Multimorbidity and admission rise with age.
+
+**RQ7. Measured hypertension affects `r N$r23_ht$text` of adults and diabetes `r N$r23_dm$text`, far above the patients served with a hospital claim.** For stroke and chronic kidney disease, hospital patient counts exceed survey counts of adults reporting a history.

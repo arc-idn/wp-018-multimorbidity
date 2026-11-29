@@ -1,0 +1,7 @@
+"key","cond","raw_pts","wt_pts"
+"htn","Hypertension (I10/I12/I15)",116858,9992598
+"dm","Diabetes Mellitus (E10-14)",73951,6565134
+"ihd","Ischaemic Heart Disease (I20/I21/I25)",54584,4792731
+"stroke","Stroke (I60-69)",49055,4599922
+"chf","Heart Failure (I50)",45100,4002849
+"ckd","Chronic Kidney Disease (N18)",21188,1891147

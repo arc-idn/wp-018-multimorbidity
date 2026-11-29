@@ -1,0 +1,122 @@
+---
+title: "Cardiometabolic Multimorbidity in Indonesia's JKN, 2015-2024"
+subtitle: "How many hospital patients carry several cardiometabolic conditions, in which order the conditions appear, and what admissions and spending follow"
+author: "ARC Research Center, Non-Communicable Diseases"
+date: "2026-11-26"
+date-format: "[Edition 9,] D MMMM YYYY"
+pagetitle: "Cardiometabolic multimorbidity in Indonesia's National Health Insurance (JKN), 2015-2024 | ARC Institute"
+---
+
+```{=html}
+<!--
+==============================================================================
+Cardiometabolic multimorbidity in Indonesia's National Health Insurance (JKN), 2015-2024  (canonical paper, English)
+
+HOW TO RUN IN RSTUDIO
+  1. Open "NCD-E-16.Rproj" (in the parent folder) in RStudio.
+  2. Open this file, analysis/Multimorbidity_JKN_Analysis.qmd, and press Render (or run quarto render Multimorbidity_JKN_Analysis.qmd in the analysis folder).
+     Output: analysis/Multimorbidity_JKN_Analysis.html. The numbers behind every exhibit go to analysis/outputs/tables/, one workbook of them to
+     analysis/outputs/tables_multimorbidity_jkn.xlsx, and the register of every number in the text to analysis/outputs/_numbers.csv.
+     The render takes about two minutes and needs no database and no password.
+  The paper reads two stored bundles in the analysis folder: multimorbidity_aggregates.rds (the aggregates and the patient file of the claims analysis, built by
+  R/sql_engine/engine_multimorbidity.R, which needs database read access held by an authorised person) and multimorbidity_riskesdas.rds (community prevalence, built
+  by R/00_extract_riskesdas.R from the Dataverse, which is read through the variable ARC_DATAVERSE). Every object that the patient file allows is recomputed
+  at each render and checked against the stored values (R/24_prep.R).
+
+FLOW
+  multimorbidity_aggregates.rds, multimorbidity_riskesdas.rds   the stored bundles (claims aggregates with the patient file; community survey prevalence)
+  R/20_setup.R                                 packages, options, ARC style (R/arc_style.R, R/arc_map.R)
+  R/21_load.R, 22_house.R                      the bundles, chart colours, number formats, English labels, companion tables; charts without a title of their own
+  R/24_prep.R                                  check of the bundle against the patient file; sensitivity of the entry point to the rule for ties
+  R/25_text_helpers.R, 26_numbers.R            number register of the text, table helper; every number quoted in the text, registered once
+  R/27_framework.R, 28_workbook.R, 29_revisions.R, 30_exhibit_map.R   the conceptual diagram; the companion workbook; rows of the revision history; the exhibit map
+  sections/*.qmd                               the chapters of the paper
+  references.bib, R/apa.csl                    the sources and their style
+  outputs/                                     everything the render writes
+==============================================================================
+-->
+```
+
+```{r}
+#| label: setup
+#| include: false
+# Setup of the render: stops unless the render runs in the analysis folder (Quarto runs the chunks of a document in the folder of the document), then runs
+# the steps of the paper in order. Reads the bundles and R/; writes outputs/.
+stopifnot(file.exists("Multimorbidity_JKN_Analysis.qmd"))
+source(file.path("R", "20_setup.R"))             # step 20: packages, options, ARC style
+source(file.path("R", "21_load.R"))              # step 21: bundles, companion-table writer, colours, English labels
+source(file.path("R", "22_house.R"))             # step 22: charts without a title of their own
+source(file.path("R", "24_prep.R"))              # step 24: check of the bundle, sensitivity of the entry point
+source(file.path("R", "25_text_helpers.R"))      # step 25: number register, table helper, run information
+source(file.path("R", "26_numbers.R"))           # step 26: every number quoted in the text, registered once
+source(file.path("R", "27_framework.R"))         # step 27: the conceptual diagram
+source(file.path("R", "28_workbook.R"))          # step 28: companion workbook
+.bib <- sub("^@[a-z]+\\{(.*),$", "\\1", grep("^@[a-z]+\\{", readLines("references.bib", warn = FALSE), value = TRUE))     # sources cited in the text
+.txt <- paste(unlist(lapply(c("Multimorbidity_JKN_Analysis.qmd", list.files("sections", full.names = TRUE)), readLines, warn = FALSE)), collapse = " ")
+N_REFS <- sum(vapply(.bib, function(k) grepl(paste0("@", k, "\\b"), .txt), logical(1)))
+knitr::opts_chunk$set(dev = "svglite", fig.ext = "svg", fig.align = "center", out.width = "100%")   # vector figures
+```
+
+::: {.edition-line}
+**Edition 9, 26 November 2026.**
+
+**Author and analysis:** ARC Research Center, Non-Communicable Diseases.
+:::
+
+# Abstract {.unnumbered}
+
+**Background.** Diabetes, hypertension, ischaemic heart disease, heart failure, stroke and chronic kidney disease often occur in the same person. Cardiovascular disease caused `r N$roth_deaths$text` million deaths worldwide in 2019 [@roth2020]. The national health insurance scheme, *Jaminan Kesehatan Nasional* (JKN), is the largest single-payer scheme in the world [@agustina2019]. Little is known from JKN claims about how many patients carry several of the six conditions, the order in which the conditions appear, how many hospital admissions follow, or what the combinations cost. The analysis described the six conditions in hospital claims from 2015 to 2024. Seven questions covered patients served, co-occurring conditions, the sequence of conditions, admissions, spending, place and membership, and comparison with the community.
+
+**Methods.** The analysis used the regular sample of BPJS Kesehatan Sample Data, a one per cent sample of households. The sample included `r N$n_pts$text` patients with a hospital claim carrying a code for one of the six conditions, weighted to the national projection. Results from the patient file were recomputed and agree with the first calculation. The remaining results come from an earlier calculation of the same data and were not recomputed for this report. Spending was the verified amount of hospital claims. Community prevalence came from Riskesdas 2018 and the Indonesia Health Survey 2023. The analysis is descriptive and compares the findings with seven hypotheses.
+
+**Findings.** The weighted number of patients served in a year rose from `r N$tot2017$text` in 2017 to `r N$tot2024$text` in 2024. Of the patients recorded over the ten years, `r N$pct_mm$text` carry two or more conditions, and diabetes with hypertension is the most frequent pair, recorded in `r N$pair1$text` of the patients. Hypertension opens the sequence for `r N$entry_htn$text` of the patients, compared with `r N$entry_dm$text` for diabetes. Admissions with a cardiometabolic code rise from `r N$pphpt_1$text` per patient with one condition to `r N$pphpt_4$text` per patient with four or more. Hospital claims cost IDR `r N$cost24$text` trillion in 2024, and the highest 1% of patients carry `r N$par1$text` of the spending. Across provinces, the served rate ranges from `r N$rate_lo$text` to `r N$rate_hi$text` per 100,000 members, and measured hypertension affects `r N$r23_ht$text` of adults in the community.
+
+**Interpretation.** **JKN serves a large and growing group of hospital patients who carry several cardiometabolic conditions, and patients with the most conditions account for a large share of admissions and spending.** The number of patients served is a lower bound on the burden because people who never reach a hospital leave no claim. The order of conditions depends on the first claim date and the rule for ties. The count of potentially preventable admissions is an upper bound because the definition is broad. The hospital claims record no deaths, laboratory results or primary-care diagnoses. Five indicators would show whether care improves: the share of patients with two or more conditions, admissions per 100 patients on a narrow definition, mean spending per patient by number of conditions, the share of spending carried by the highest 1% of patients, and the served rate by province and membership segment.
+
+**Keywords:** multimorbidity; cardiometabolic disease; national health insurance; claims data; hospital admission; health care costs; Indonesia; JKN
+
+{{< include sections/p01_introduction.qmd >}}
+
+{{< include sections/p02_framework.qmd >}}
+
+{{< include sections/p03_data.qmd >}}
+
+{{< include sections/p05_methods.qmd >}}
+
+{{< include sections/p06_results.qmd >}}
+
+{{< include sections/p08_discussion.qmd >}}
+
+{{< include sections/p09_data_required.qmd >}}
+
+{{< include sections/p11_answers.qmd >}}
+
+# References {.unnumbered}
+
+::: {#refs}
+:::
+
+{{< include sections/p10_appendix.qmd >}}
+
+{{< include sections/s_codemap.qmd >}}
+
+## A.7 Revision history {#sec-appendix-revisions .unnumbered}
+
+**The paper is revised in numbered editions, and the table lists what changed in each edition.** The numbers of figures and tables in the rows of the earlier editions are the numbers of those editions (Appendix A.5).
+
+```{r}
+#| label: revision-history
+#| results: asis
+#| echo: false
+# Revision history table. Editions 1 and 2 and the extensions are as deposited; the rows of editions 7 and 8 list the changes of those editions. Reads R/29_revisions.R; writes nothing.
+source(file.path("R", "29_revisions.R"))
+cat(paste(c("| Edition | Date | What changed |", "|---|---|---|", ROWS_OLD, row7, row8, row9), collapse = "\n"), "\n")
+```
+
+```{r}
+#| label: write-outputs
+#| include: false
+# Closing steps: the register of every number quoted in the text (outputs/_numbers.csv) and the companion workbook (outputs/tables_multimorbidity_jkn.xlsx).
+write_numbers()
+write_workbook()
+```
